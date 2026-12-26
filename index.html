@@ -2,115 +2,185 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Private Chat Room</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <!-- PeerJS for free browser-to-browser Voice & Video Calls -->
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <style>
+    html, body { height: 100dvh; overscroll-behavior: none; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
 </head>
-<body class="bg-slate-100 text-slate-900 h-screen flex flex-col font-sans">
+<body class="bg-slate-200 text-slate-900 flex justify-center font-sans overflow-hidden">
 
-  <!-- Top Header -->
-  <header class="bg-blue-900 text-white shadow-md px-4 py-3 flex flex-wrap items-center justify-between gap-2">
-    <div class="flex items-center gap-3">
-      <div class="w-9 h-9 rounded-lg bg-amber-400 text-blue-950 font-bold flex items-center justify-center text-sm shadow">
-        PC
+  <!-- Full-height Mobile App Shell -->
+  <div class="w-full max-w-md h-full bg-slate-100 flex flex-col relative shadow-xl overflow-hidden">
+
+    <!-- Top Mobile Header -->
+    <header class="bg-blue-900 text-white px-3 py-2.5 flex items-center justify-between gap-2 shrink-0 shadow z-20">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-full bg-amber-400 text-blue-950 font-bold flex items-center justify-center text-xs shrink-0 shadow">
+          PC
+        </div>
+        <div class="min-w-0">
+          <h1 class="font-bold text-sm leading-tight truncate">Private Chat</h1>
+          <p id="headerStatus" class="text-[11px] text-blue-200 leading-tight truncate">Locked</p>
+        </div>
       </div>
-      <div>
-        <h1 class="font-bold text-base sm:text-lg leading-tight tracking-tight">
-          Private Chat Room
-        </h1>
-        <p class="text-[11px] text-blue-200 leading-tight">
-          Live Messaging &amp; Discussion
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <input
+          id="nameInput"
+          type="text"
+          placeholder="Name"
+          maxlength="20"
+          class="bg-blue-800/80 border border-blue-700 text-white placeholder-blue-300 rounded-full px-2.5 py-1 text-xs focus:outline-none focus:border-amber-400 w-24"
+        />
+
+        <!-- Hidden Actions Menu Button (⋮) -->
+        <div class="relative hidden" id="menuWrapper">
+          <button
+            id="menuBtn"
+            title="More options"
+            class="w-8 h-8 rounded-full hover:bg-white/15 flex items-center justify-center text-lg leading-none font-bold transition"
+          >
+            ⋮
+          </button>
+
+          <!-- Dropdown Menu (Hidden by default) -->
+          <div
+            id="dropdownMenu"
+            class="hidden absolute right-0 mt-2 w-44 bg-white text-slate-800 rounded-xl shadow-xl border border-slate-200 py-1.5 z-40 text-sm"
+          >
+            <button
+              id="voiceCallBtn"
+              class="w-full text-left px-4 py-2.5 hover:bg-slate-100 flex items-center gap-2.5 font-medium"
+            >
+              <span>Voice Call</span>
+            </button>
+            <button
+              id="videoCallBtn"
+              class="w-full text-left px-4 py-2.5 hover:bg-slate-100 flex items-center gap-2.5 font-medium"
+            >
+              <span>Video Call</span>
+            </button>
+            <div class="my-1 border-t border-slate-100"></div>
+            <button
+              id="lockBtn"
+              class="w-full text-left px-4 py-2.5 hover:bg-rose-50 text-rose-600 font-medium"
+            >
+              Sign Out
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Incoming Call Banner -->
+    <div id="incomingCallBanner" class="hidden bg-amber-50 border-b border-amber-300 px-3 py-2 flex items-center justify-between gap-2 shrink-0 z-10">
+      <div class="text-xs font-medium text-amber-950 truncate" id="incomingCallText">
+        Incoming call...
+      </div>
+      <div class="flex gap-1.5 shrink-0">
+        <button id="acceptCallBtn" class="bg-emerald-600 text-white text-xs font-semibold px-3 py-1.5 rounded-full">
+          Answer
+        </button>
+        <button id="declineCallBtn" class="bg-rose-600 text-white text-xs font-semibold px-3 py-1.5 rounded-full">
+          Decline
+        </button>
+      </div>
+    </div>
+
+    <!-- Active Call Overlay -->
+    <div id="callModal" class="hidden fixed inset-0 bg-slate-950 z-50 flex flex-col justify-between p-4">
+      <div class="text-center pt-4">
+        <div class="text-white text-base font-semibold" id="callStatus">Connecting call...</div>
+      </div>
+      <div class="relative flex-1 my-4 bg-slate-900 rounded-2xl overflow-hidden border border-slate-800 flex items-center justify-center">
+        <video id="remoteVideo" autoplay playsinline class="w-full h-full object-cover"></video>
+        <video id="localVideo" autoplay muted playsinline class="w-24 aspect-[3/4] object-cover rounded-xl border-2 border-white/40 absolute bottom-3 right-3 bg-slate-800 shadow-lg"></video>
+      </div>
+      <div class="flex justify-center gap-4 pb-4">
+        <button id="toggleMuteBtn" class="bg-slate-700 hover:bg-slate-600 text-white text-sm px-5 py-3 rounded-full font-medium">
+          Mute Mic
+        </button>
+        <button id="endCallBtn" class="bg-rose-600 hover:bg-rose-500 text-white text-sm font-semibold px-7 py-3 rounded-full">
+          End Call
+        </button>
+      </div>
+    </div>
+
+    <!-- Passcode Screen -->
+    <main id="authScreen" class="flex-1 flex items-center justify-center p-5">
+      <div class="bg-white border border-slate-200 rounded-2xl p-6 w-full shadow-md">
+        <div class="mb-3">
+          <span class="text-[11px] font-semibold uppercase tracking-wider bg-blue-50 text-blue-800 border border-blue-200 px-2.5 py-0.5 rounded-full">
+            Private Access
+          </span>
+        </div>
+        <h2 class="text-xl font-bold text-slate-900 mb-1">Enter Passcode</h2>
+        <p class="text-slate-500 text-xs mb-5">
+          Enter the access code to unlock the chat room.
         </p>
-      </div>
-    </div>
 
-    <div class="flex items-center gap-2 flex-wrap">
-      <input
-        id="nameInput"
-        type="text"
-        placeholder="Your Name"
-        maxlength="24"
-        class="bg-blue-800/80 border border-blue-700 text-white placeholder-blue-300 rounded-lg px-2.5 py-1.5 text-sm focus:outline-none focus:border-amber-400 w-32 sm:w-36"
-      />
-      <button
-        id="lockBtn"
-        class="hidden bg-white/10 hover:bg-white/20 text-white border border-white/20 text-xs sm:text-sm px-3 py-1.5 rounded-lg transition"
-      >
-        Sign Out
-      </button>
-    </div>
-  </header>
-
-  <!-- Passcode Screen -->
-  <main id="authScreen" class="flex-1 flex items-center justify-center p-4">
-    <div class="bg-white border border-slate-200 rounded-2xl p-6 w-full max-w-sm shadow-lg">
-      <div class="flex items-center gap-2 mb-3">
-        <span class="text-xs font-semibold uppercase tracking-wider bg-blue-50 text-blue-800 border border-blue-200 px-2.5 py-0.5 rounded-full">
-          Private Access
-        </span>
-      </div>
-      <h2 class="text-xl font-bold text-slate-900 mb-1">Enter Access Code</h2>
-      <p class="text-slate-500 text-sm mb-5">
-        Enter the passcode to join the chat room.
-      </p>
-
-      <form id="authForm" class="space-y-3">
-        <div>
-          <label class="block text-xs font-medium text-slate-600 mb-1">Passcode</label>
+        <form id="authForm" class="space-y-3">
           <input
             id="passcodeInput"
             type="password"
+            inputmode="numeric"
             required
-            placeholder="Enter access code"
-            class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+            placeholder="Access code"
+            class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
           />
-        </div>
-        <button
-          type="submit"
-          class="w-full bg-blue-800 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-lg text-sm transition shadow-sm"
-        >
-          Open Chat Room
-        </button>
-        <p id="authError" class="hidden text-xs text-rose-600 text-center font-medium">
-          Invalid access code. Please try again.
-        </p>
-      </form>
-    </div>
-  </main>
-
-  <!-- Chat Screen -->
-  <section id="chatScreen" class="hidden flex-1 flex flex-col overflow-hidden">
-    <!-- Online & Recent Joins Bar -->
-    <div class="bg-white border-b border-slate-200 px-4 py-2 flex items-center gap-3 overflow-x-auto text-xs">
-      <span class="text-slate-500 font-semibold whitespace-nowrap">Joined / Recent:</span>
-      <div id="membersBar" class="flex items-center gap-2">
-        <span class="text-slate-400">Checking status...</span>
+          <button
+            type="submit"
+            class="w-full bg-blue-800 active:bg-blue-900 text-white font-semibold py-3 rounded-xl text-sm transition shadow-sm"
+          >
+            Unlock Chat
+          </button>
+          <p id="authError" class="hidden text-xs text-rose-600 text-center font-medium">
+            Invalid passcode. Try again.
+          </p>
+        </form>
       </div>
-    </div>
+    </main>
 
-    <!-- Messages Feed -->
-    <div id="messages" class="flex-1 overflow-y-auto p-4 space-y-3 max-w-4xl w-full mx-auto"></div>
+    <!-- Chat Screen -->
+    <section id="chatScreen" class="hidden flex-1 flex flex-col overflow-hidden">
+      <!-- Online & Recent Joins Bar -->
+      <div class="bg-white border-b border-slate-200 px-3 py-2 flex items-center gap-2 overflow-x-auto no-scrollbar shrink-0 text-[11px]">
+        <span class="text-slate-400 font-semibold whitespace-nowrap">Members:</span>
+        <div id="membersBar" class="flex items-center gap-1.5">
+          <span class="text-slate-400">Checking...</span>
+        </div>
+      </div>
 
-    <!-- Composer -->
-    <form id="messageForm" class="bg-white border-t border-slate-200 p-3">
-      <div class="max-w-4xl mx-auto flex gap-2">
+      <!-- Messages Feed -->
+      <div id="messages" class="flex-1 overflow-y-auto px-3 py-3 space-y-2.5"></div>
+
+      <!-- Bottom Mobile Composer -->
+      <form id="messageForm" class="bg-white border-t border-slate-200 px-2.5 py-2 shrink-0 flex items-center gap-2">
         <input
           id="messageInput"
           type="text"
           autocomplete="off"
           maxlength="2000"
-          placeholder="Type a message..."
-          class="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+          placeholder="Message..."
+          class="flex-1 bg-slate-100 border border-slate-200 rounded-full px-4 py-2.5 text-sm focus:outline-none focus:border-blue-600 focus:bg-white"
         />
         <button
           type="submit"
-          class="bg-blue-800 hover:bg-blue-700 text-white font-semibold px-5 py-2.5 rounded-xl text-sm transition shadow-sm"
+          class="bg-blue-800 active:bg-blue-900 text-white font-semibold w-10 h-10 rounded-full flex items-center justify-center text-sm shrink-0 shadow-sm"
+          title="Send"
         >
-          Send
+          ➤
         </button>
-      </div>
-    </form>
-  </section>
+      </form>
+    </section>
+
+  </div>
 
   <!-- Firebase + App Logic -->
   <script type="module">
@@ -139,12 +209,19 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
     const ROOM_ID = "private-chat-main";
+    const callDocRef = doc(db, "rooms", ROOM_ID, "meta", "activeCall");
 
     const authScreen = document.getElementById("authScreen");
     const chatScreen = document.getElementById("chatScreen");
+    const headerStatus = document.getElementById("headerStatus");
     const authForm = document.getElementById("authForm");
     const passcodeInput = document.getElementById("passcodeInput");
     const authError = document.getElementById("authError");
+    const menuWrapper = document.getElementById("menuWrapper");
+    const menuBtn = document.getElementById("menuBtn");
+    const dropdownMenu = document.getElementById("dropdownMenu");
+    const voiceCallBtn = document.getElementById("voiceCallBtn");
+    const videoCallBtn = document.getElementById("videoCallBtn");
     const lockBtn = document.getElementById("lockBtn");
     const nameInput = document.getElementById("nameInput");
     const membersBar = document.getElementById("membersBar");
@@ -152,14 +229,42 @@
     const messageForm = document.getElementById("messageForm");
     const messageInput = document.getElementById("messageInput");
 
+    // Call UI
+    const incomingCallBanner = document.getElementById("incomingCallBanner");
+    const incomingCallText = document.getElementById("incomingCallText");
+    const acceptCallBtn = document.getElementById("acceptCallBtn");
+    const declineCallBtn = document.getElementById("declineCallBtn");
+    const callModal = document.getElementById("callModal");
+    const callStatus = document.getElementById("callStatus");
+    const remoteVideo = document.getElementById("remoteVideo");
+    const localVideo = document.getElementById("localVideo");
+    const toggleMuteBtn = document.getElementById("toggleMuteBtn");
+    const endCallBtn = document.getElementById("endCallBtn");
+
     let unsubscribeMsgs = null;
     let unsubscribePresence = null;
+    let unsubscribeCall = null;
     let heartbeatTimer = null;
+
+    // PeerJS state
+    let peer = null;
+    let myPeerId = null;
+    let localStream = null;
+    let currentCall = null;
+    let incomingInvite = null;
+    let isMuted = false;
 
     nameInput.value = localStorage.getItem("quickchat_name") || "";
     nameInput.addEventListener("input", () => {
       localStorage.setItem("quickchat_name", nameInput.value.trim());
     });
+
+    // Dropdown toggle
+    menuBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      dropdownMenu.classList.toggle("hidden");
+    });
+    document.addEventListener("click", () => dropdownMenu.classList.add("hidden"));
 
     function getMyName() {
       return nameInput.value.trim() || "Guest";
@@ -170,7 +275,7 @@
     }
 
     function formatTime(ts) {
-      if (!ts || !ts.toDate) return "sending...";
+      if (!ts || !ts.toDate) return "...";
       return ts.toDate().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
     }
 
@@ -195,41 +300,37 @@
           online: isOnline,
           lastSeen: Date.now()
         }, { merge: true });
-      } catch (err) {
-        // Ignore if Firestore rules don't allow /presence yet
-      }
+      } catch (err) {}
     }
 
     function startPresenceTracking() {
       updatePresence(true);
       if (heartbeatTimer) clearInterval(heartbeatTimer);
       heartbeatTimer = setInterval(() => updatePresence(true), 20000);
-
       window.addEventListener("beforeunload", () => updatePresence(false));
 
       if (unsubscribePresence) unsubscribePresence();
-      const pQuery = query(collection(db, "rooms", ROOM_ID, "presence"));
-
-      unsubscribePresence = onSnapshot(pQuery, (snapshot) => {
+      unsubscribePresence = onSnapshot(query(collection(db, "rooms", ROOM_ID, "presence")), (snapshot) => {
         const members = [];
         snapshot.forEach((d) => members.push(d.data()));
         members.sort((a, b) => (b.lastSeen || 0) - (a.lastSeen || 0));
 
+        const onlineCount = members.filter((m) => m.online && (Date.now() - (m.lastSeen || 0) < 60000)).length;
+        headerStatus.textContent = `${onlineCount} online`;
+
         membersBar.innerHTML = "";
         if (members.length === 0) {
-          membersBar.innerHTML = `<span class="text-slate-400">No one else yet</span>`;
+          membersBar.innerHTML = `<span class="text-slate-400">No members yet</span>`;
           return;
         }
 
         members.forEach((m) => {
           const isOnline = m.online && (Date.now() - (m.lastSeen || 0) < 60000);
           const chip = document.createElement("div");
-          chip.className = "flex items-center gap-1.5 bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-full whitespace-nowrap";
+          chip.className = "flex items-center gap-1 bg-slate-50 border border-slate-200 px-2 py-0.5 rounded-full whitespace-nowrap";
 
           const dot = document.createElement("span");
-          dot.className = isOnline
-            ? "w-2 h-2 rounded-full bg-emerald-500"
-            : "w-2 h-2 rounded-full bg-slate-400";
+          dot.className = isOnline ? "w-2 h-2 rounded-full bg-emerald-500" : "w-2 h-2 rounded-full bg-slate-400";
 
           const label = document.createElement("span");
           label.className = "font-medium text-slate-700";
@@ -247,24 +348,126 @@
       });
     }
 
+    // --- PeerJS Voice/Video Setup ---
+    function initPeer() {
+      if (peer) return;
+      peer = new Peer();
+      peer.on("open", (id) => { myPeerId = id; });
+      peer.on("call", async (call) => {
+        if (localStream) {
+          call.answer(localStream);
+          attachCallEvents(call);
+        }
+      });
+    }
+
+    function attachCallEvents(call) {
+      currentCall = call;
+      callStatus.textContent = "Connected";
+      call.on("stream", (remoteStream) => { remoteVideo.srcObject = remoteStream; });
+      call.on("close", () => cleanupCall(false));
+      call.on("error", () => cleanupCall(false));
+    }
+
+    async function startCall(isVideo) {
+      dropdownMenu.classList.add("hidden");
+      if (!myPeerId) {
+        alert("Call service is still connecting. Try again in a moment.");
+        return;
+      }
+      try {
+        localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: isVideo });
+        localVideo.srcObject = localStream;
+        callModal.classList.remove("hidden");
+        callStatus.textContent = isVideo ? "Video calling..." : "Voice calling...";
+
+        await setDoc(callDocRef, {
+          status: "ringing",
+          callerName: getMyName(),
+          callerPeerId: myPeerId,
+          isVideo,
+          startedAt: Date.now()
+        });
+      } catch (err) {
+        alert("Allow microphone/camera permission to place calls.");
+      }
+    }
+
+    async function cleanupCall(notifyRemote = true) {
+      if (currentCall) { currentCall.close(); currentCall = null; }
+      if (localStream) { localStream.getTracks().forEach((t) => t.stop()); localStream = null; }
+      remoteVideo.srcObject = null;
+      localVideo.srcObject = null;
+      callModal.classList.add("hidden");
+      incomingCallBanner.classList.add("hidden");
+      isMuted = false;
+      toggleMuteBtn.textContent = "Mute Mic";
+      if (notifyRemote) {
+        await setDoc(callDocRef, { status: "idle", updatedAt: Date.now() }).catch(() => {});
+      }
+    }
+
+    voiceCallBtn.addEventListener("click", () => startCall(false));
+    videoCallBtn.addEventListener("click", () => startCall(true));
+    endCallBtn.addEventListener("click", () => cleanupCall(true));
+    toggleMuteBtn.addEventListener("click", () => {
+      if (!localStream) return;
+      isMuted = !isMuted;
+      localStream.getAudioTracks().forEach((t) => (t.enabled = !isMuted));
+      toggleMuteBtn.textContent = isMuted ? "Unmute Mic" : "Mute Mic";
+    });
+
+    acceptCallBtn.addEventListener("click", async () => {
+      if (!incomingInvite || !peer) return;
+      incomingCallBanner.classList.add("hidden");
+      try {
+        localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: !!incomingInvite.isVideo });
+        localVideo.srcObject = localStream;
+        callModal.classList.remove("hidden");
+        callStatus.textContent = "Connecting...";
+        const call = peer.call(incomingInvite.callerPeerId, localStream);
+        attachCallEvents(call);
+        await setDoc(callDocRef, { ...incomingInvite, status: "accepted" });
+      } catch (err) {
+        alert("Could not access microphone/camera.");
+        cleanupCall(true);
+      }
+    });
+
+    declineCallBtn.addEventListener("click", () => cleanupCall(true));
+
+    function listenForCalls() {
+      if (unsubscribeCall) unsubscribeCall();
+      unsubscribeCall = onSnapshot(callDocRef, (snap) => {
+        if (!snap.exists()) return;
+        const data = snap.data();
+        if (data.status === "ringing" && Date.now() - (data.startedAt || 0) > 120000) return;
+        if (data.status === "ringing" && data.callerPeerId !== myPeerId) {
+          incomingInvite = data;
+          incomingCallText.textContent = `${data.callerName || "Friend"} • ${data.isVideo ? "Video" : "Voice"} call`;
+          incomingCallBanner.classList.remove("hidden");
+        } else if (data.status === "idle") {
+          incomingCallBanner.classList.add("hidden");
+          if (currentCall || localStream) cleanupCall(false);
+        }
+      });
+    }
+
     // --- Chat + Seen/Unseen Logic ---
     function openChat() {
       authScreen.classList.add("hidden");
       chatScreen.classList.remove("hidden");
-      lockBtn.classList.remove("hidden");
+      menuWrapper.classList.remove("hidden");
 
       startPresenceTracking();
+      initPeer();
+      listenForCalls();
 
       if (unsubscribeMsgs) unsubscribeMsgs();
-      const q = query(collection(db, "rooms", ROOM_ID, "messages"));
-
-      unsubscribeMsgs = onSnapshot(q, (snapshot) => {
+      unsubscribeMsgs = onSnapshot(query(collection(db, "rooms", ROOM_ID, "messages")), (snapshot) => {
         messagesEl.innerHTML = "";
         if (snapshot.empty) {
-          messagesEl.innerHTML = `
-            <div class="text-center text-slate-400 text-sm mt-12">
-              No messages yet. Say hi below!
-            </div>`;
+          messagesEl.innerHTML = `<div class="text-center text-slate-400 text-xs mt-12">No messages yet. Say hi!</div>`;
           return;
         }
 
@@ -278,43 +481,32 @@
           const sender = data.sender || "Guest";
           const isMe = sender.toLowerCase() === myNameLower;
 
-          // Mark incoming unseen messages as Seen when chat is open
           if (!isMe && !data.seen) {
-            updateDoc(doc(db, "rooms", ROOM_ID, "messages", data.id), {
-              seen: true
-            }).catch(() => {});
+            updateDoc(doc(db, "rooms", ROOM_ID, "messages", data.id), { seen: true }).catch(() => {});
           }
 
           const wrapper = document.createElement("div");
           wrapper.className = `flex flex-col ${isMe ? "items-end" : "items-start"}`;
 
-          const meta = document.createElement("div");
-          meta.className = "flex items-center gap-1.5 text-[11px] text-slate-500 mb-1 px-1";
+          const bubble = document.createElement("div");
+          bubble.className = isMe
+            ? "bg-blue-800 text-white px-3.5 py-2 rounded-2xl rounded-br-sm max-w-[85%] text-sm break-words shadow-sm"
+            : "bg-white border border-slate-200 text-slate-800 px-3.5 py-2 rounded-2xl rounded-bl-sm max-w-[85%] text-sm break-words shadow-sm";
+          bubble.textContent = data.text || "";
 
-          const info = document.createElement("span");
-          info.textContent = `${sender} • ${formatTime(data.createdAt)}`;
-          meta.appendChild(info);
+          const meta = document.createElement("div");
+          meta.className = "flex items-center gap-1 text-[10px] text-slate-500 mt-0.5 px-1";
+          meta.textContent = `${isMe ? "" : sender + " • "}${formatTime(data.createdAt)}`;
 
           if (isMe) {
             const status = document.createElement("span");
-            if (data.seen) {
-              status.className = "text-sky-600 font-bold ml-1";
-              status.textContent = "✓✓ Seen";
-            } else {
-              status.className = "text-slate-400 ml-1";
-              status.textContent = "✓ Sent";
-            }
+            status.className = data.seen ? "text-sky-600 font-bold ml-1" : "text-slate-400 ml-1";
+            status.textContent = data.seen ? "✓✓" : "✓";
             meta.appendChild(status);
           }
 
-          const bubble = document.createElement("div");
-          bubble.className = isMe
-            ? "bg-blue-800 text-white px-4 py-2.5 rounded-2xl rounded-br-sm max-w-[82%] text-sm break-words shadow-sm"
-            : "bg-white border border-slate-200 text-slate-800 px-4 py-2.5 rounded-2xl rounded-bl-sm max-w-[82%] text-sm break-words shadow-sm";
-          bubble.textContent = data.text || "";
-
-          wrapper.appendChild(meta);
           wrapper.appendChild(bubble);
+          wrapper.appendChild(meta);
           messagesEl.appendChild(wrapper);
         });
 
@@ -334,14 +526,18 @@
     });
 
     lockBtn.addEventListener("click", () => {
+      dropdownMenu.classList.add("hidden");
       updatePresence(false);
       if (heartbeatTimer) clearInterval(heartbeatTimer);
       if (unsubscribeMsgs) unsubscribeMsgs();
       if (unsubscribePresence) unsubscribePresence();
+      if (unsubscribeCall) unsubscribeCall();
+      cleanupCall(false);
       localStorage.removeItem("portal_unlocked");
       passcodeInput.value = "";
+      headerStatus.textContent = "Locked";
       chatScreen.classList.add("hidden");
-      lockBtn.classList.add("hidden");
+      menuWrapper.classList.add("hidden");
       authScreen.classList.remove("hidden");
     });
 
@@ -359,12 +555,11 @@
           createdAt: serverTimestamp()
         });
       } catch (err) {
-        console.error(err);
-        alert("Could not send message. Make sure your Firestore Rules allow read, create, and update.");
+        alert("Could not send message. Check your Firestore Rules.");
       }
     });
 
-    // Auto-unlock on load if saved passcode matches getPasscode()
+    // Auto-unlock if saved passcode matches
     if (localStorage.getItem("portal_unlocked") === getPasscode()) {
       openChat();
     }
@@ -373,7 +568,7 @@
     // CHANGE PASSCODE HERE (VERY LAST LINES):
     // ==========================================
     function getPasscode() {
-      return "1403";
+      return "2330";
     }
   </script>
 </body>
