@@ -3,83 +3,130 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Private Chat</title>
+  <title>Banking • RRB • SSC Doubt Clarification Portal</title>
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="bg-slate-950 text-slate-100 h-screen flex flex-col font-sans">
+<body class="bg-slate-100 text-slate-900 h-screen flex flex-col font-sans">
 
-  <!-- Header -->
-  <header class="bg-slate-900 border-b border-slate-800 px-4 py-3 flex items-center justify-between gap-3">
-    <div class="flex items-center gap-2">
-      <div class="w-3 h-3 rounded-full bg-emerald-400"></div>
-      <h1 class="font-bold text-lg tracking-tight">Private Chat</h1>
+  <!-- Top Academic Header -->
+  <header class="bg-blue-900 text-white shadow-md px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-lg bg-amber-400 text-blue-950 font-bold flex items-center justify-center text-sm shadow">
+        EX
+      </div>
+      <div>
+        <h1 class="font-bold text-base sm:text-lg leading-tight tracking-tight">
+          Banking • RRB • SSC Doubt Portal
+        </h1>
+        <p class="text-[11px] text-blue-200 leading-tight">
+          Live Doubt Clarification &amp; Study Discussion Forum
+        </p>
+      </div>
     </div>
 
     <div class="flex items-center gap-2">
       <input
         id="nameInput"
         type="text"
-        placeholder="Your name"
+        placeholder="Student Name"
         maxlength="24"
-        class="bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5 text-sm focus:outline-none focus:border-emerald-500 w-32"
+        class="bg-blue-800/80 border border-blue-700 text-white placeholder-blue-300 rounded-lg px-2.5 py-1.5 text-sm focus:outline-none focus:border-amber-400 w-32 sm:w-36"
       />
       <button
         id="lockBtn"
-        class="hidden bg-rose-600/20 hover:bg-rose-600/30 text-rose-300 border border-rose-500/30 text-sm px-3 py-1.5 rounded-lg transition"
+        class="hidden bg-white/10 hover:bg-white/20 text-white border border-white/20 text-xs sm:text-sm px-3 py-1.5 rounded-lg transition"
       >
-        Lock
+        Sign Out
       </button>
     </div>
   </header>
 
-  <!-- Passcode Screen -->
+  <!-- Passcode / Portal Access Screen -->
   <main id="authScreen" class="flex-1 flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 w-full max-w-sm shadow-xl">
-      <h2 class="text-xl font-semibold mb-1">Enter Passcode</h2>
-      <p class="text-slate-400 text-sm mb-5">
-        Only people with the secret passcode can access this chat.
+    <div class="bg-white border border-slate-200 rounded-2xl p-6 w-full max-w-sm shadow-lg">
+      <div class="flex items-center gap-2 mb-3">
+        <span class="text-xs font-semibold uppercase tracking-wider bg-blue-50 text-blue-800 border border-blue-200 px-2.5 py-0.5 rounded-full">
+          Study Batch Access
+        </span>
+      </div>
+      <h2 class="text-xl font-bold text-slate-900 mb-1">Enter Access Code</h2>
+      <p class="text-slate-500 text-sm mb-5">
+        Enter the batch passcode to join the Banking, RRB &amp; SSC doubt clarification room.
       </p>
 
       <form id="authForm" class="space-y-3">
-        <input
-          id="passcodeInput"
-          type="password"
-          required
-          placeholder="Secret passcode"
-          class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-emerald-500"
-        />
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Batch Passcode</label>
+          <input
+            id="passcodeInput"
+            type="password"
+            required
+            placeholder="Enter access code"
+            class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+          />
+        </div>
         <button
           type="submit"
-          class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-medium py-2.5 rounded-lg text-sm transition"
+          class="w-full bg-blue-800 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-lg text-sm transition shadow-sm"
         >
-          Unlock Chat
+          Open Doubt Room
         </button>
-        <p id="authError" class="hidden text-xs text-rose-400 text-center">
-          Incorrect passcode or connection blocked.
+        <p id="authError" class="hidden text-xs text-rose-600 text-center font-medium">
+          Invalid access code. Please try again.
         </p>
       </form>
+
+      <div class="mt-5 pt-4 border-t border-slate-100 flex flex-wrap gap-1.5 justify-center">
+        <span class="text-[11px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded">IBPS / SBI</span>
+        <span class="text-[11px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded">RRB NTPC / Group D</span>
+        <span class="text-[11px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded">SSC CGL / CHSL</span>
+      </div>
     </div>
   </main>
 
-  <!-- Chat Screen -->
+  <!-- Doubt Clarification Chat Screen -->
   <section id="chatScreen" class="hidden flex-1 flex flex-col overflow-hidden">
-    <div id="messages" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
-
-    <form id="messageForm" class="bg-slate-900 border-t border-slate-800 p-3 flex gap-2">
-      <input
-        id="messageInput"
-        type="text"
-        autocomplete="off"
-        maxlength="2000"
-        placeholder="Type a message..."
-        class="flex-1 bg-slate-800 border border-slate-700 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-emerald-500"
-      />
-      <button
-        type="submit"
-        class="bg-emerald-600 hover:bg-emerald-500 text-white font-medium px-5 py-2.5 rounded-xl text-sm transition"
-      >
-        Send
+    <!-- Subject Filter Bar (visual context bar) -->
+    <div class="bg-white border-b border-slate-200 px-4 py-2 flex items-center gap-2 overflow-x-auto text-xs">
+      <span class="text-slate-400 font-medium whitespace-nowrap">Tag Doubt:</span>
+      <button type="button" data-topic="Quant" class="topic-btn px-2.5 py-1 rounded-full border border-slate-200 bg-slate-50 text-slate-700 hover:bg-blue-50 hover:border-blue-300 whitespace-nowrap transition">
+        Quant
       </button>
+      <button type="button" data-topic="Reasoning" class="topic-btn px-2.5 py-1 rounded-full border border-slate-200 bg-slate-50 text-slate-700 hover:bg-blue-50 hover:border-blue-300 whitespace-nowrap transition">
+        Reasoning
+      </button>
+      <button type="button" data-topic="English" class="topic-btn px-2.5 py-1 rounded-full border border-slate-200 bg-slate-50 text-slate-700 hover:bg-blue-50 hover:border-blue-300 whitespace-nowrap transition">
+        English
+      </button>
+      <button type="button" data-topic="GK / CA" class="topic-btn px-2.5 py-1 rounded-full border border-slate-200 bg-slate-50 text-slate-700 hover:bg-blue-50 hover:border-blue-300 whitespace-nowrap transition">
+        GK / CA
+      </button>
+      <button type="button" data-topic="" class="topic-btn px-2.5 py-1 rounded-full border border-blue-600 bg-blue-600 text-white whitespace-nowrap transition">
+        General
+      </button>
+    </div>
+
+    <!-- Messages Feed -->
+    <div id="messages" class="flex-1 overflow-y-auto p-4 space-y-3 max-w-4xl w-full mx-auto"></div>
+
+    <!-- Composer -->
+    <form id="messageForm" class="bg-white border-t border-slate-200 p-3">
+      <div class="max-w-4xl mx-auto flex gap-2">
+        <input
+          id="messageInput"
+          type="text"
+          autocomplete="off"
+          maxlength="2000"
+          placeholder="Post your Banking / RRB / SSC doubt or reply..."
+          class="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+        />
+        <button
+          type="submit"
+          class="bg-blue-800 hover:bg-blue-700 text-white font-semibold px-5 py-2.5 rounded-xl text-sm transition shadow-sm"
+        >
+          Post
+        </button>
+      </div>
     </form>
   </section>
 
@@ -92,10 +139,13 @@
       addDoc,
       onSnapshot,
       query,
-      where,
-      orderBy,
       serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // ==========================================
+    // CHANGE YOUR PASSWORD RIGHT HERE:
+    const APP_PASSCODE = "2330";
+    // ==========================================
 
     const firebaseConfig = {
       apiKey: "AIzaSyCuOjnnCBfqQT34vPT6vswLMSjRHpZypek",
@@ -120,8 +170,9 @@
     const messagesEl = document.getElementById("messages");
     const messageForm = document.getElementById("messageForm");
     const messageInput = document.getElementById("messageInput");
+    const topicBtns = document.querySelectorAll(".topic-btn");
 
-    let activePasscode = localStorage.getItem("privatechat_passcode") || "";
+    let selectedTopic = "";
     let unsubscribe = null;
 
     nameInput.value = localStorage.getItem("quickchat_name") || "";
@@ -129,56 +180,74 @@
       localStorage.setItem("quickchat_name", nameInput.value.trim());
     });
 
+    // Topic tag selector
+    topicBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        selectedTopic = btn.dataset.topic || "";
+        topicBtns.forEach((b) => {
+          b.className = "topic-btn px-2.5 py-1 rounded-full border border-slate-200 bg-slate-50 text-slate-700 hover:bg-blue-50 hover:border-blue-300 whitespace-nowrap transition";
+        });
+        btn.className = "topic-btn px-2.5 py-1 rounded-full border border-blue-600 bg-blue-600 text-white whitespace-nowrap transition";
+      });
+    });
+
     function formatTime(ts) {
-      if (!ts || !ts.toDate) return "sending...";
+      if (!ts || !ts.toDate) return "posting...";
       return ts.toDate().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
     }
 
-    function openChat(passcode) {
-      if (!passcode) return;
-      activePasscode = passcode;
-      authError.classList.add("hidden");
+    function openChat() {
+      authScreen.classList.add("hidden");
+      chatScreen.classList.remove("hidden");
+      lockBtn.classList.remove("hidden");
 
       if (unsubscribe) unsubscribe();
 
-      const q = query(
-        collection(db, "rooms", ROOM_ID, "messages"),
-        where("passcode", "==", passcode),
-        orderBy("createdAt", "asc")
-      );
+      const q = query(collection(db, "rooms", ROOM_ID, "messages"));
 
       unsubscribe = onSnapshot(
         q,
         (snapshot) => {
-          localStorage.setItem("privatechat_passcode", passcode);
-          authScreen.classList.add("hidden");
-          chatScreen.classList.remove("hidden");
-          lockBtn.classList.remove("hidden");
-
           messagesEl.innerHTML = "";
           if (snapshot.empty) {
-            messagesEl.innerHTML = `<div class="text-center text-slate-500 text-sm mt-10">No messages yet. Say hi!</div>`;
+            messagesEl.innerHTML = `
+              <div class="text-center text-slate-400 text-sm mt-12">
+                No doubts posted yet. Ask your first Quant, Reasoning, English, or GK question below.
+              </div>`;
             return;
           }
 
-          const myName = (nameInput.value.trim() || "Anonymous").toLowerCase();
+          const docs = [];
+          snapshot.forEach((doc) => docs.push(doc.data()));
+          docs.sort((a, b) => (a.createdAt?.seconds || 0) - (b.createdAt?.seconds || 0));
 
-          snapshot.forEach((doc) => {
-            const data = doc.data();
-            const sender = data.sender || "Anonymous";
+          const myName = (nameInput.value.trim() || "Aspirant").toLowerCase();
+
+          docs.forEach((data) => {
+            const sender = data.sender || "Aspirant";
             const isMe = sender.toLowerCase() === myName;
 
             const wrapper = document.createElement("div");
             wrapper.className = `flex flex-col ${isMe ? "items-end" : "items-start"}`;
 
             const meta = document.createElement("div");
-            meta.className = "text-[11px] text-slate-500 mb-1 px-1";
-            meta.textContent = `${sender} • ${formatTime(data.createdAt)}`;
+            meta.className = "flex items-center gap-1.5 text-[11px] text-slate-500 mb-1 px-1";
+
+            if (data.topic) {
+              const badge = document.createElement("span");
+              badge.className = "bg-amber-100 text-amber-800 border border-amber-200 px-1.5 py-0.2 rounded font-medium text-[10px]";
+              badge.textContent = data.topic;
+              meta.appendChild(badge);
+            }
+
+            const info = document.createElement("span");
+            info.textContent = `${sender} • ${formatTime(data.createdAt)}`;
+            meta.appendChild(info);
 
             const bubble = document.createElement("div");
             bubble.className = isMe
-              ? "bg-emerald-600 text-white px-3.5 py-2 rounded-2xl rounded-br-sm max-w-[80%] text-sm break-words"
-              : "bg-slate-800 text-slate-100 px-3.5 py-2 rounded-2xl rounded-bl-sm max-w-[80%] text-sm break-words";
+              ? "bg-blue-800 text-white px-4 py-2.5 rounded-2xl rounded-br-sm max-w-[82%] text-sm break-words shadow-sm"
+              : "bg-white border border-slate-200 text-slate-800 px-4 py-2.5 rounded-2xl rounded-bl-sm max-w-[82%] text-sm break-words shadow-sm";
             bubble.textContent = data.text || "";
 
             wrapper.appendChild(meta);
@@ -188,25 +257,27 @@
 
           messagesEl.scrollTop = messagesEl.scrollHeight;
         },
-        () => {
-          localStorage.removeItem("privatechat_passcode");
-          chatScreen.classList.add("hidden");
-          lockBtn.classList.add("hidden");
-          authScreen.classList.remove("hidden");
-          authError.classList.remove("hidden");
+        (err) => {
+          console.error("Firestore read error:", err);
         }
       );
     }
 
     authForm.addEventListener("submit", (e) => {
       e.preventDefault();
-      openChat(passcodeInput.value.trim());
+      const entered = passcodeInput.value.trim();
+      if (entered === APP_PASSCODE) {
+        authError.classList.add("hidden");
+        localStorage.setItem("portal_unlocked", APP_PASSCODE);
+        openChat();
+      } else {
+        authError.classList.remove("hidden");
+      }
     });
 
     lockBtn.addEventListener("click", () => {
       if (unsubscribe) unsubscribe();
-      localStorage.removeItem("privatechat_passcode");
-      activePasscode = "";
+      localStorage.removeItem("portal_unlocked");
       passcodeInput.value = "";
       chatScreen.classList.add("hidden");
       lockBtn.classList.add("hidden");
@@ -216,26 +287,27 @@
     messageForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       const text = messageInput.value.trim();
-      if (!text || !activePasscode) return;
+      if (!text) return;
 
-      const sender = nameInput.value.trim() || "Anonymous";
+      const sender = nameInput.value.trim() || "Aspirant";
       messageInput.value = "";
 
       try {
         await addDoc(collection(db, "rooms", ROOM_ID, "messages"), {
           text,
           sender,
-          passcode: activePasscode,
+          topic: selectedTopic,
           createdAt: serverTimestamp()
         });
       } catch (err) {
         console.error(err);
-        alert("Could not send message. Double-check your passcode and Firestore rules.");
+        alert("Could not post doubt. Make sure your Firestore Rules allow read/create.");
       }
     });
 
-    if (activePasscode) {
-      openChat(activePasscode);
+    // Auto-unlock if already unlocked with the current APP_PASSCODE
+    if (localStorage.getItem("portal_unlocked") === APP_PASSCODE) {
+      openChat();
     }
   </script>
 </body>
