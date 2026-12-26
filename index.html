@@ -27,7 +27,7 @@
     </div>
 
     <div class="flex items-center gap-2 flex-wrap">
-      <!-- Call Buttons (shown only after unlocking) -->
+      <!-- Call & Utility Buttons (shown only after unlocking) -->
       <button
         id="voiceCallBtn"
         title="Start Voice Call"
@@ -41,6 +41,13 @@
         class="hidden bg-indigo-600 hover:bg-indigo-500 text-white text-xs px-3 py-1.5 rounded-lg transition font-medium"
       >
         Video Call
+      </button>
+      <button
+        id="changePasscodeBtn"
+        title="Change Batch Passcode"
+        class="hidden bg-amber-500 hover:bg-amber-400 text-blue-950 text-xs px-3 py-1.5 rounded-lg transition font-semibold"
+      >
+        Change Code
       </button>
       <input
         id="nameInput"
@@ -178,11 +185,6 @@
       serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    // ==========================================
-    // CHANGE YOUR PASSWORD RIGHT HERE:
-    const APP_PASSCODE = "2330";
-    // ==========================================
-
     const firebaseConfig = {
       apiKey: "AIzaSyCuOjnnCBfqQT34vPT6vswLMSjRHpZypek",
       authDomain: "quickchat-app-6dca3.firebaseapp.com",
@@ -196,6 +198,10 @@
     const db = getFirestore(app);
     const ROOM_ID = "private-chat-main";
     const callDocRef = doc(db, "rooms", ROOM_ID, "meta", "activeCall");
+    const configDocRef = doc(db, "rooms", ROOM_ID, "meta", "settings");
+
+    // Default fallback passcode until Firestore loads
+    let currentPasscode = "2330";
 
     const authScreen = document.getElementById("authScreen");
     const chatScreen = document.getElementById("chatScreen");
@@ -205,6 +211,7 @@
     const lockBtn = document.getElementById("lockBtn");
     const voiceCallBtn = document.getElementById("voiceCallBtn");
     const videoCallBtn = document.getElementById("videoCallBtn");
+    const changePasscodeBtn = document.getElementById("changePasscodeBtn");
     const nameInput = document.getElementById("nameInput");
     const messagesEl = document.getElementById("messages");
     const messageForm = document.getElementById("messageForm");
@@ -267,7 +274,6 @@
         myPeerId = id;
       });
       peer.on("call", async (call) => {
-        // Answer automatically if we clicked Answer on the banner
         if (localStream) {
           call.answer(localStream);
           attachCallEvents(call);
@@ -397,6 +403,7 @@
       lockBtn.classList.remove("hidden");
       voiceCallBtn.classList.remove("hidden");
       videoCallBtn.classList.remove("hidden");
+      changePasscodeBtn.classList.remove("hidden");
 
       initPeer();
       listenForCalls();
@@ -478,9 +485,9 @@
 
     authForm.addEventListener("submit", (e) => {
       e.preventDefault();
-      if (passcodeInput.value.trim() === APP_PASSCODE) {
+      if (passcodeInput.value.trim() === currentPasscode) {
         authError.classList.add("hidden");
-        localStorage.setItem("portal_unlocked", APP_PASSCODE);
+        localStorage.setItem("portal_unlocked", currentPasscode);
         openChat();
       } else {
         authError.classList.remove("hidden");
@@ -497,6 +504,7 @@
       lockBtn.classList.add("hidden");
       voiceCallBtn.classList.add("hidden");
       videoCallBtn.classList.add("hidden");
+      changePasscodeBtn.classList.add("hidden");
       authScreen.classList.remove("hidden");
     });
 
@@ -520,7 +528,45 @@
       }
     });
 
-    if (localStorage.getItem("portal_unlocked") === APP_PASSCODE) {
+    changePasscodeBtn.addEventListener("click", async () => {
+      const nextCode = prompt("Enter the new batch passcode:");
+      if (nextCode === null) return;
+      await window.changePasscode(nextCode);
+    });
+
+    // ==========================================
+    // LIVE PASSCODE CONFIG (AT THE VERY BOTTOM)
+    // ==========================================
+    onSnapshot(configDocRef, (snap) => {
+      if (snap.exists() && snap.data().passcode) {
+        currentPasscode = String(snap.data().passcode);
+        if (localStorage.getItem("portal_unlocked") === currentPasscode && chatScreen.classList.contains("hidden")) {
+          openChat();
+        }
+      }
+    });
+
+    // Call anytime via the "Change Code" button or in console: changePasscode("new-code")
+    window.changePasscode = async (newCode) => {
+      const cleaned = String(newCode || "").trim();
+      if (!cleaned) {
+        alert("Passcode cannot be empty.");
+        return;
+      }
+      try {
+        await setDoc(configDocRef, { passcode: cleaned, updatedAt: Date.now() }, { merge: true });
+        currentPasscode = cleaned;
+        localStorage.setItem("portal_unlocked", cleaned);
+        alert(`Passcode updated to: ${cleaned}`);
+        console.log("Passcode updated live to:", cleaned);
+      } catch (err) {
+        console.error(err);
+        alert("Could not update passcode. Check Firestore Rules for meta/{docId}.");
+      }
+    };
+
+    // Auto-unlock on load if localStorage matches current passcode
+    if (localStorage.getItem("portal_unlocked") === currentPasscode) {
       openChat();
     }
   </script>
