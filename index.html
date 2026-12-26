@@ -3,20 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>QuickChat</title>
+  <title>Private Chat</title>
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-slate-950 text-slate-100 h-screen flex flex-col font-sans">
 
   <!-- Header -->
-  <header class="bg-slate-900 border-b border-slate-800 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+  <header class="bg-slate-900 border-b border-slate-800 px-4 py-3 flex items-center justify-between gap-3">
     <div class="flex items-center gap-2">
       <div class="w-3 h-3 rounded-full bg-emerald-400"></div>
-      <h1 class="font-bold text-lg tracking-tight">QuickChat</h1>
-      <span id="roomBadge" class="hidden text-xs bg-slate-800 text-emerald-400 px-2.5 py-0.5 rounded-full font-mono"></span>
+      <h1 class="font-bold text-lg tracking-tight">Private Chat</h1>
     </div>
 
-    <div class="flex items-center gap-2 flex-wrap">
+    <div class="flex items-center gap-2">
       <input
         id="nameInput"
         type="text"
@@ -25,55 +24,39 @@
         class="bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5 text-sm focus:outline-none focus:border-emerald-500 w-32"
       />
       <button
-        id="copyLinkBtn"
-        class="hidden bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sm px-3 py-1.5 rounded-lg transition"
-      >
-        Copy Link
-      </button>
-      <button
-        id="leaveRoomBtn"
+        id="lockBtn"
         class="hidden bg-rose-600/20 hover:bg-rose-600/30 text-rose-300 border border-rose-500/30 text-sm px-3 py-1.5 rounded-lg transition"
       >
-        Leave
+        Lock
       </button>
     </div>
   </header>
 
-  <!-- Join Room Screen -->
-  <main id="joinScreen" class="flex-1 flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 w-full max-w-md shadow-xl">
-      <h2 class="text-xl font-semibold mb-1">Start a private chat</h2>
+  <!-- Passcode Screen -->
+  <main id="authScreen" class="flex-1 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 w-full max-w-sm shadow-xl">
+      <h2 class="text-xl font-semibold mb-1">Enter Passcode</h2>
       <p class="text-slate-400 text-sm mb-5">
-        Enter a secret room name or generate a random one. Share the URL with your friend—no login needed.
+        Only people with the secret passcode can access this chat.
       </p>
 
-      <form id="joinForm" class="space-y-3">
-        <div>
-          <label class="block text-xs text-slate-400 mb-1">Room Name</label>
-          <div class="flex gap-2">
-            <input
-              id="roomInput"
-              type="text"
-              required
-              placeholder="e.g. k9x-m2p-7q4"
-              class="flex-1 bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-emerald-500 font-mono"
-            />
-            <button
-              type="button"
-              id="randomBtn"
-              class="bg-slate-800 hover:bg-slate-700 border border-slate-700 px-3 py-2 rounded-lg text-sm transition"
-            >
-              Random
-            </button>
-          </div>
-        </div>
-
+      <form id="authForm" class="space-y-3">
+        <input
+          id="passcodeInput"
+          type="password"
+          required
+          placeholder="Secret passcode"
+          class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-emerald-500"
+        />
         <button
           type="submit"
           class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-medium py-2.5 rounded-lg text-sm transition"
         >
-          Join Room
+          Unlock Chat
         </button>
+        <p id="authError" class="hidden text-xs text-rose-400 text-center">
+          Incorrect passcode or connection blocked.
+        </p>
       </form>
     </div>
   </main>
@@ -109,6 +92,7 @@
       addDoc,
       onSnapshot,
       query,
+      where,
       orderBy,
       serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -124,164 +108,135 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
+    const ROOM_ID = "private-chat-main";
 
-    // Elements
-    const joinScreen = document.getElementById("joinScreen");
+    const authScreen = document.getElementById("authScreen");
     const chatScreen = document.getElementById("chatScreen");
-    const joinForm = document.getElementById("joinForm");
-    const roomInput = document.getElementById("roomInput");
-    const randomBtn = document.getElementById("randomBtn");
-    const roomBadge = document.getElementById("roomBadge");
-    const copyLinkBtn = document.getElementById("copyLinkBtn");
-    const leaveRoomBtn = document.getElementById("leaveRoomBtn");
+    const authForm = document.getElementById("authForm");
+    const passcodeInput = document.getElementById("passcodeInput");
+    const authError = document.getElementById("authError");
+    const lockBtn = document.getElementById("lockBtn");
     const nameInput = document.getElementById("nameInput");
     const messagesEl = document.getElementById("messages");
     const messageForm = document.getElementById("messageForm");
     const messageInput = document.getElementById("messageInput");
 
-    let currentRoom = null;
+    let activePasscode = localStorage.getItem("privatechat_passcode") || "";
     let unsubscribe = null;
 
-    // Persist display name locally
     nameInput.value = localStorage.getItem("quickchat_name") || "";
     nameInput.addEventListener("input", () => {
       localStorage.setItem("quickchat_name", nameInput.value.trim());
     });
-
-    // Generate a random room code
-    function makeRandomRoom() {
-      const part = () => Math.random().toString(36).substring(2, 6);
-      return `${part()}-${part()}-${part()}`;
-    }
-
-    randomBtn.addEventListener("click", () => {
-      roomInput.value = makeRandomRoom();
-    });
-
-    function sanitizeRoom(raw) {
-      return raw.trim().toLowerCase().replace(/[^a-z0-9-_]/g, "");
-    }
 
     function formatTime(ts) {
       if (!ts || !ts.toDate) return "sending...";
       return ts.toDate().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
     }
 
-    function enterRoom(rawRoom) {
-      const room = sanitizeRoom(rawRoom);
-      if (!room) return;
-
-      currentRoom = room;
-      window.location.hash = room;
-
-      joinScreen.classList.add("hidden");
-      chatScreen.classList.remove("hidden");
-      roomBadge.textContent = `#${room}`;
-      roomBadge.classList.remove("hidden");
-      copyLinkBtn.classList.remove("hidden");
-      leaveRoomBtn.classList.remove("hidden");
+    function openChat(passcode) {
+      if (!passcode) return;
+      activePasscode = passcode;
+      authError.classList.add("hidden");
 
       if (unsubscribe) unsubscribe();
-      messagesEl.innerHTML = "";
 
       const q = query(
-        collection(db, "rooms", room, "messages"),
+        collection(db, "rooms", ROOM_ID, "messages"),
+        where("passcode", "==", passcode),
         orderBy("createdAt", "asc")
       );
 
-      unsubscribe = onSnapshot(q, (snapshot) => {
-        messagesEl.innerHTML = "";
-        if (snapshot.empty) {
-          messagesEl.innerHTML = `<div class="text-center text-slate-500 text-sm mt-10">No messages yet. Say hi!</div>`;
-          return;
+      unsubscribe = onSnapshot(
+        q,
+        (snapshot) => {
+          localStorage.setItem("privatechat_passcode", passcode);
+          authScreen.classList.add("hidden");
+          chatScreen.classList.remove("hidden");
+          lockBtn.classList.remove("hidden");
+
+          messagesEl.innerHTML = "";
+          if (snapshot.empty) {
+            messagesEl.innerHTML = `<div class="text-center text-slate-500 text-sm mt-10">No messages yet. Say hi!</div>`;
+            return;
+          }
+
+          const myName = (nameInput.value.trim() || "Anonymous").toLowerCase();
+
+          snapshot.forEach((doc) => {
+            const data = doc.data();
+            const sender = data.sender || "Anonymous";
+            const isMe = sender.toLowerCase() === myName;
+
+            const wrapper = document.createElement("div");
+            wrapper.className = `flex flex-col ${isMe ? "items-end" : "items-start"}`;
+
+            const meta = document.createElement("div");
+            meta.className = "text-[11px] text-slate-500 mb-1 px-1";
+            meta.textContent = `${sender} • ${formatTime(data.createdAt)}`;
+
+            const bubble = document.createElement("div");
+            bubble.className = isMe
+              ? "bg-emerald-600 text-white px-3.5 py-2 rounded-2xl rounded-br-sm max-w-[80%] text-sm break-words"
+              : "bg-slate-800 text-slate-100 px-3.5 py-2 rounded-2xl rounded-bl-sm max-w-[80%] text-sm break-words";
+            bubble.textContent = data.text || "";
+
+            wrapper.appendChild(meta);
+            wrapper.appendChild(bubble);
+            messagesEl.appendChild(wrapper);
+          });
+
+          messagesEl.scrollTop = messagesEl.scrollHeight;
+        },
+        () => {
+          localStorage.removeItem("privatechat_passcode");
+          chatScreen.classList.add("hidden");
+          lockBtn.classList.add("hidden");
+          authScreen.classList.remove("hidden");
+          authError.classList.remove("hidden");
         }
-
-        const myName = (nameInput.value.trim() || "Anonymous").toLowerCase();
-
-        snapshot.forEach((doc) => {
-          const data = doc.data();
-          const sender = data.sender || "Anonymous";
-          const isMe = sender.toLowerCase() === myName;
-
-          const wrapper = document.createElement("div");
-          wrapper.className = `flex flex-col ${isMe ? "items-end" : "items-start"}`;
-
-          const meta = document.createElement("div");
-          meta.className = "text-[11px] text-slate-500 mb-1 px-1";
-          meta.textContent = `${sender} • ${formatTime(data.createdAt)}`;
-
-          const bubble = document.createElement("div");
-          bubble.className = isMe
-            ? "bg-emerald-600 text-white px-3.5 py-2 rounded-2xl rounded-br-sm max-w-[80%] text-sm break-words"
-            : "bg-slate-800 text-slate-100 px-3.5 py-2 rounded-2xl rounded-bl-sm max-w-[80%] text-sm break-words";
-          bubble.textContent = data.text || "";
-
-          wrapper.appendChild(meta);
-          wrapper.appendChild(bubble);
-          messagesEl.appendChild(wrapper);
-        });
-
-        messagesEl.scrollTop = messagesEl.scrollHeight;
-      });
+      );
     }
 
-    function leaveRoom() {
-      if (unsubscribe) unsubscribe();
-      currentRoom = null;
-      window.location.hash = "";
-      chatScreen.classList.add("hidden");
-      joinScreen.classList.remove("hidden");
-      roomBadge.classList.add("hidden");
-      copyLinkBtn.classList.add("hidden");
-      leaveRoomBtn.classList.add("hidden");
-    }
-
-    joinForm.addEventListener("submit", (e) => {
+    authForm.addEventListener("submit", (e) => {
       e.preventDefault();
-      enterRoom(roomInput.value);
+      openChat(passcodeInput.value.trim());
     });
 
-    leaveRoomBtn.addEventListener("click", leaveRoom);
-
-    copyLinkBtn.addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(window.location.href);
-        copyLinkBtn.textContent = "Copied!";
-        setTimeout(() => (copyLinkBtn.textContent = "Copy Link"), 1500);
-      } catch {
-        alert("Copy this link:\n" + window.location.href);
-      }
+    lockBtn.addEventListener("click", () => {
+      if (unsubscribe) unsubscribe();
+      localStorage.removeItem("privatechat_passcode");
+      activePasscode = "";
+      passcodeInput.value = "";
+      chatScreen.classList.add("hidden");
+      lockBtn.classList.add("hidden");
+      authScreen.classList.remove("hidden");
     });
 
     messageForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       const text = messageInput.value.trim();
-      if (!text || !currentRoom) return;
+      if (!text || !activePasscode) return;
 
       const sender = nameInput.value.trim() || "Anonymous";
       messageInput.value = "";
 
       try {
-        await addDoc(collection(db, "rooms", currentRoom, "messages"), {
+        await addDoc(collection(db, "rooms", ROOM_ID, "messages"), {
           text,
           sender,
+          passcode: activePasscode,
           createdAt: serverTimestamp()
         });
       } catch (err) {
         console.error(err);
-        alert("Could not send message. Check your Firestore Rules in Firebase.");
+        alert("Could not send message. Double-check your passcode and Firestore rules.");
       }
     });
 
-    // Auto-join if URL already has #room-name
-    if (window.location.hash.length > 1) {
-      enterRoom(window.location.hash.substring(1));
+    if (activePasscode) {
+      openChat(activePasscode);
     }
-    window.addEventListener("hashchange", () => {
-      const h = window.location.hash.substring(1);
-      if (h && h !== currentRoom) enterRoom(h);
-      else if (!h && currentRoom) leaveRoom();
-    });
   </script>
 </body>
 </html>
