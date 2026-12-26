@@ -5,11 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Banking • RRB • SSC Doubt Clarification Portal</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <!-- PeerJS for free browser-to-browser Voice & Video Calls -->
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 </head>
 <body class="bg-slate-100 text-slate-900 h-screen flex flex-col font-sans">
 
   <!-- Top Academic Header -->
-  <header class="bg-blue-900 text-white shadow-md px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+  <header class="bg-blue-900 text-white shadow-md px-4 py-3 flex flex-wrap items-center justify-between gap-2">
     <div class="flex items-center gap-3">
       <div class="w-9 h-9 rounded-lg bg-amber-400 text-blue-950 font-bold flex items-center justify-center text-sm shadow">
         EX
@@ -24,7 +26,22 @@
       </div>
     </div>
 
-    <div class="flex items-center gap-2">
+    <div class="flex items-center gap-2 flex-wrap">
+      <!-- Call Buttons (shown only after unlocking) -->
+      <button
+        id="voiceCallBtn"
+        title="Start Voice Call"
+        class="hidden bg-emerald-600 hover:bg-emerald-500 text-white text-xs px-3 py-1.5 rounded-lg transition font-medium"
+      >
+        Voice Call
+      </button>
+      <button
+        id="videoCallBtn"
+        title="Start Video Call"
+        class="hidden bg-indigo-600 hover:bg-indigo-500 text-white text-xs px-3 py-1.5 rounded-lg transition font-medium"
+      >
+        Video Call
+      </button>
       <input
         id="nameInput"
         type="text"
@@ -41,7 +58,39 @@
     </div>
   </header>
 
-  <!-- Passcode / Portal Access Screen -->
+  <!-- Incoming Call Banner -->
+  <div id="incomingCallBanner" class="hidden bg-amber-50 border-b border-amber-300 px-4 py-2.5 flex items-center justify-between gap-3 shadow-sm">
+    <div class="text-sm font-medium text-amber-950" id="incomingCallText">
+      Incoming call...
+    </div>
+    <div class="flex gap-2">
+      <button id="acceptCallBtn" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold px-3.5 py-1.5 rounded-lg">
+        Answer
+      </button>
+      <button id="declineCallBtn" class="bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold px-3.5 py-1.5 rounded-lg">
+        Decline
+      </button>
+    </div>
+  </div>
+
+  <!-- Active Call Overlay -->
+  <div id="callModal" class="hidden fixed inset-0 bg-slate-950/90 z-50 flex flex-col items-center justify-center p-4">
+    <div class="text-white text-sm mb-3 font-medium" id="callStatus">Connecting call...</div>
+    <div class="relative w-full max-w-2xl aspect-video bg-slate-900 rounded-2xl overflow-hidden border border-slate-700 flex items-center justify-center">
+      <video id="remoteVideo" autoplay playsinline class="w-full h-full object-cover"></video>
+      <video id="localVideo" autoplay muted playsinline class="w-32 sm:w-44 aspect-video object-cover rounded-xl border-2 border-white/30 absolute bottom-3 right-3 bg-slate-800"></video>
+    </div>
+    <div class="flex gap-3 mt-4">
+      <button id="toggleMuteBtn" class="bg-slate-700 hover:bg-slate-600 text-white text-sm px-4 py-2 rounded-full">
+        Mute Mic
+      </button>
+      <button id="endCallBtn" class="bg-rose-600 hover:bg-rose-500 text-white text-sm font-semibold px-6 py-2 rounded-full">
+        End Call
+      </button>
+    </div>
+  </div>
+
+  <!-- Passcode Screen -->
   <main id="authScreen" class="flex-1 flex items-center justify-center p-4">
     <div class="bg-white border border-slate-200 rounded-2xl p-6 w-full max-w-sm shadow-lg">
       <div class="flex items-center gap-2 mb-3">
@@ -75,35 +124,19 @@
           Invalid access code. Please try again.
         </p>
       </form>
-
-      <div class="mt-5 pt-4 border-t border-slate-100 flex flex-wrap gap-1.5 justify-center">
-        <span class="text-[11px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded">IBPS / SBI</span>
-        <span class="text-[11px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded">RRB NTPC / Group D</span>
-        <span class="text-[11px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded">SSC CGL / CHSL</span>
-      </div>
     </div>
   </main>
 
   <!-- Doubt Clarification Chat Screen -->
   <section id="chatScreen" class="hidden flex-1 flex flex-col overflow-hidden">
-    <!-- Subject Filter Bar (visual context bar) -->
+    <!-- Subject Filter Bar -->
     <div class="bg-white border-b border-slate-200 px-4 py-2 flex items-center gap-2 overflow-x-auto text-xs">
       <span class="text-slate-400 font-medium whitespace-nowrap">Tag Doubt:</span>
-      <button type="button" data-topic="Quant" class="topic-btn px-2.5 py-1 rounded-full border border-slate-200 bg-slate-50 text-slate-700 hover:bg-blue-50 hover:border-blue-300 whitespace-nowrap transition">
-        Quant
-      </button>
-      <button type="button" data-topic="Reasoning" class="topic-btn px-2.5 py-1 rounded-full border border-slate-200 bg-slate-50 text-slate-700 hover:bg-blue-50 hover:border-blue-300 whitespace-nowrap transition">
-        Reasoning
-      </button>
-      <button type="button" data-topic="English" class="topic-btn px-2.5 py-1 rounded-full border border-slate-200 bg-slate-50 text-slate-700 hover:bg-blue-50 hover:border-blue-300 whitespace-nowrap transition">
-        English
-      </button>
-      <button type="button" data-topic="GK / CA" class="topic-btn px-2.5 py-1 rounded-full border border-slate-200 bg-slate-50 text-slate-700 hover:bg-blue-50 hover:border-blue-300 whitespace-nowrap transition">
-        GK / CA
-      </button>
-      <button type="button" data-topic="" class="topic-btn px-2.5 py-1 rounded-full border border-blue-600 bg-blue-600 text-white whitespace-nowrap transition">
-        General
-      </button>
+      <button type="button" data-topic="Quant" class="topic-btn px-2.5 py-1 rounded-full border border-slate-200 bg-slate-50 text-slate-700 hover:bg-blue-50 whitespace-nowrap transition">Quant</button>
+      <button type="button" data-topic="Reasoning" class="topic-btn px-2.5 py-1 rounded-full border border-slate-200 bg-slate-50 text-slate-700 hover:bg-blue-50 whitespace-nowrap transition">Reasoning</button>
+      <button type="button" data-topic="English" class="topic-btn px-2.5 py-1 rounded-full border border-slate-200 bg-slate-50 text-slate-700 hover:bg-blue-50 whitespace-nowrap transition">English</button>
+      <button type="button" data-topic="GK / CA" class="topic-btn px-2.5 py-1 rounded-full border border-slate-200 bg-slate-50 text-slate-700 hover:bg-blue-50 whitespace-nowrap transition">GK / CA</button>
+      <button type="button" data-topic="" class="topic-btn px-2.5 py-1 rounded-full border border-blue-600 bg-blue-600 text-white whitespace-nowrap transition">General</button>
     </div>
 
     <!-- Messages Feed -->
@@ -136,7 +169,10 @@
     import {
       getFirestore,
       collection,
+      doc,
       addDoc,
+      setDoc,
+      updateDoc,
       onSnapshot,
       query,
       serverTimestamp
@@ -144,7 +180,7 @@
 
     // ==========================================
     // CHANGE YOUR PASSWORD RIGHT HERE:
-    const APP_PASSCODE = "1403";
+    const APP_PASSCODE = "2330";
     // ==========================================
 
     const firebaseConfig = {
@@ -159,6 +195,7 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
     const ROOM_ID = "private-chat-main";
+    const callDocRef = doc(db, "rooms", ROOM_ID, "meta", "activeCall");
 
     const authScreen = document.getElementById("authScreen");
     const chatScreen = document.getElementById("chatScreen");
@@ -166,26 +203,52 @@
     const passcodeInput = document.getElementById("passcodeInput");
     const authError = document.getElementById("authError");
     const lockBtn = document.getElementById("lockBtn");
+    const voiceCallBtn = document.getElementById("voiceCallBtn");
+    const videoCallBtn = document.getElementById("videoCallBtn");
     const nameInput = document.getElementById("nameInput");
     const messagesEl = document.getElementById("messages");
     const messageForm = document.getElementById("messageForm");
     const messageInput = document.getElementById("messageInput");
     const topicBtns = document.querySelectorAll(".topic-btn");
 
+    // Call UI
+    const incomingCallBanner = document.getElementById("incomingCallBanner");
+    const incomingCallText = document.getElementById("incomingCallText");
+    const acceptCallBtn = document.getElementById("acceptCallBtn");
+    const declineCallBtn = document.getElementById("declineCallBtn");
+    const callModal = document.getElementById("callModal");
+    const callStatus = document.getElementById("callStatus");
+    const remoteVideo = document.getElementById("remoteVideo");
+    const localVideo = document.getElementById("localVideo");
+    const toggleMuteBtn = document.getElementById("toggleMuteBtn");
+    const endCallBtn = document.getElementById("endCallBtn");
+
     let selectedTopic = "";
-    let unsubscribe = null;
+    let unsubscribeMsgs = null;
+    let unsubscribeCall = null;
+
+    // PeerJS state
+    let peer = null;
+    let myPeerId = null;
+    let localStream = null;
+    let currentCall = null;
+    let incomingInvite = null;
+    let isMuted = false;
 
     nameInput.value = localStorage.getItem("quickchat_name") || "";
     nameInput.addEventListener("input", () => {
       localStorage.setItem("quickchat_name", nameInput.value.trim());
     });
 
-    // Topic tag selector
+    function getMyName() {
+      return nameInput.value.trim() || "Aspirant";
+    }
+
     topicBtns.forEach((btn) => {
       btn.addEventListener("click", () => {
         selectedTopic = btn.dataset.topic || "";
         topicBtns.forEach((b) => {
-          b.className = "topic-btn px-2.5 py-1 rounded-full border border-slate-200 bg-slate-50 text-slate-700 hover:bg-blue-50 hover:border-blue-300 whitespace-nowrap transition";
+          b.className = "topic-btn px-2.5 py-1 rounded-full border border-slate-200 bg-slate-50 text-slate-700 hover:bg-blue-50 whitespace-nowrap transition";
         });
         btn.className = "topic-btn px-2.5 py-1 rounded-full border border-blue-600 bg-blue-600 text-white whitespace-nowrap transition";
       });
@@ -196,77 +259,226 @@
       return ts.toDate().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
     }
 
+    // --- PeerJS Voice/Video Setup ---
+    function initPeer() {
+      if (peer) return;
+      peer = new Peer();
+      peer.on("open", (id) => {
+        myPeerId = id;
+      });
+      peer.on("call", async (call) => {
+        // Answer automatically if we clicked Answer on the banner
+        if (localStream) {
+          call.answer(localStream);
+          attachCallEvents(call);
+        }
+      });
+    }
+
+    function attachCallEvents(call) {
+      currentCall = call;
+      callStatus.textContent = "Connected";
+      call.on("stream", (remoteStream) => {
+        remoteVideo.srcObject = remoteStream;
+      });
+      call.on("close", () => cleanupCall(false));
+      call.on("error", () => cleanupCall(false));
+    }
+
+    async function startCall(isVideo) {
+      if (!myPeerId) {
+        alert("Call service is still connecting. Try again in a second.");
+        return;
+      }
+      try {
+        localStream = await navigator.mediaDevices.getUserMedia({
+          audio: true,
+          video: isVideo
+        });
+        localVideo.srcObject = localStream;
+        callModal.classList.remove("hidden");
+        callStatus.textContent = isVideo ? "Calling (Video)..." : "Calling (Audio)...";
+
+        await setDoc(callDocRef, {
+          status: "ringing",
+          callerName: getMyName(),
+          callerPeerId: myPeerId,
+          isVideo,
+          startedAt: Date.now()
+        });
+      } catch (err) {
+        console.error(err);
+        alert("Could not access microphone/camera. Please allow browser permissions.");
+      }
+    }
+
+    async function cleanupCall(notifyRemote = true) {
+      if (currentCall) {
+        currentCall.close();
+        currentCall = null;
+      }
+      if (localStream) {
+        localStream.getTracks().forEach((t) => t.stop());
+        localStream = null;
+      }
+      remoteVideo.srcObject = null;
+      localVideo.srcObject = null;
+      callModal.classList.add("hidden");
+      incomingCallBanner.classList.add("hidden");
+      isMuted = false;
+      toggleMuteBtn.textContent = "Mute Mic";
+
+      if (notifyRemote) {
+        await setDoc(callDocRef, { status: "idle", updatedAt: Date.now() }).catch(() => {});
+      }
+    }
+
+    voiceCallBtn.addEventListener("click", () => startCall(false));
+    videoCallBtn.addEventListener("click", () => startCall(true));
+    endCallBtn.addEventListener("click", () => cleanupCall(true));
+
+    toggleMuteBtn.addEventListener("click", () => {
+      if (!localStream) return;
+      isMuted = !isMuted;
+      localStream.getAudioTracks().forEach((track) => (track.enabled = !isMuted));
+      toggleMuteBtn.textContent = isMuted ? "Unmute Mic" : "Mute Mic";
+    });
+
+    acceptCallBtn.addEventListener("click", async () => {
+      if (!incomingInvite || !peer) return;
+      incomingCallBanner.classList.add("hidden");
+      try {
+        localStream = await navigator.mediaDevices.getUserMedia({
+          audio: true,
+          video: !!incomingInvite.isVideo
+        });
+        localVideo.srcObject = localStream;
+        callModal.classList.remove("hidden");
+        callStatus.textContent = "Connecting...";
+
+        const call = peer.call(incomingInvite.callerPeerId, localStream);
+        attachCallEvents(call);
+        await setDoc(callDocRef, { ...incomingInvite, status: "accepted" });
+      } catch (err) {
+        console.error(err);
+        alert("Could not access microphone/camera.");
+        cleanupCall(true);
+      }
+    });
+
+    declineCallBtn.addEventListener("click", () => {
+      cleanupCall(true);
+    });
+
+    function listenForCalls() {
+      if (unsubscribeCall) unsubscribeCall();
+      unsubscribeCall = onSnapshot(callDocRef, (snap) => {
+        if (!snap.exists()) return;
+        const data = snap.data();
+
+        // Ignore stale calls older than 2 minutes
+        if (data.status === "ringing" && Date.now() - (data.startedAt || 0) > 120000) return;
+
+        if (data.status === "ringing" && data.callerPeerId !== myPeerId) {
+          incomingInvite = data;
+          incomingCallText.textContent = `${data.callerName || "Friend"} is starting a ${data.isVideo ? "Video" : "Voice"} call...`;
+          incomingCallBanner.classList.remove("hidden");
+        } else if (data.status === "idle") {
+          incomingCallBanner.classList.add("hidden");
+          if (currentCall || localStream) cleanupCall(false);
+        }
+      });
+    }
+
+    // --- Chat + Seen/Unseen Logic ---
     function openChat() {
       authScreen.classList.add("hidden");
       chatScreen.classList.remove("hidden");
       lockBtn.classList.remove("hidden");
+      voiceCallBtn.classList.remove("hidden");
+      videoCallBtn.classList.remove("hidden");
 
-      if (unsubscribe) unsubscribe();
+      initPeer();
+      listenForCalls();
 
+      if (unsubscribeMsgs) unsubscribeMsgs();
       const q = query(collection(db, "rooms", ROOM_ID, "messages"));
 
-      unsubscribe = onSnapshot(
-        q,
-        (snapshot) => {
-          messagesEl.innerHTML = "";
-          if (snapshot.empty) {
-            messagesEl.innerHTML = `
-              <div class="text-center text-slate-400 text-sm mt-12">
-                No doubts posted yet. Ask your first Quant, Reasoning, English, or GK question below.
-              </div>`;
-            return;
+      unsubscribeMsgs = onSnapshot(q, (snapshot) => {
+        messagesEl.innerHTML = "";
+        if (snapshot.empty) {
+          messagesEl.innerHTML = `
+            <div class="text-center text-slate-400 text-sm mt-12">
+              No doubts posted yet. Ask your first Quant, Reasoning, English, or GK question below.
+            </div>`;
+          return;
+        }
+
+        const docs = [];
+        snapshot.forEach((d) => docs.push({ id: d.id, ...d.data() }));
+        docs.sort((a, b) => (a.createdAt?.seconds || 0) - (b.createdAt?.seconds || 0));
+
+        const myNameLower = getMyName().toLowerCase();
+
+        docs.forEach((data) => {
+          const sender = data.sender || "Aspirant";
+          const isMe = sender.toLowerCase() === myNameLower;
+
+          // Mark incoming unseen messages as Seen when I have the chat open
+          if (!isMe && !data.seen) {
+            updateDoc(doc(db, "rooms", ROOM_ID, "messages", data.id), {
+              seen: true
+            }).catch(() => {});
           }
 
-          const docs = [];
-          snapshot.forEach((doc) => docs.push(doc.data()));
-          docs.sort((a, b) => (a.createdAt?.seconds || 0) - (b.createdAt?.seconds || 0));
+          const wrapper = document.createElement("div");
+          wrapper.className = `flex flex-col ${isMe ? "items-end" : "items-start"}`;
 
-          const myName = (nameInput.value.trim() || "Aspirant").toLowerCase();
+          const meta = document.createElement("div");
+          meta.className = "flex items-center gap-1.5 text-[11px] text-slate-500 mb-1 px-1";
 
-          docs.forEach((data) => {
-            const sender = data.sender || "Aspirant";
-            const isMe = sender.toLowerCase() === myName;
+          if (data.topic) {
+            const badge = document.createElement("span");
+            badge.className = "bg-amber-100 text-amber-800 border border-amber-200 px-1.5 py-0.2 rounded font-medium text-[10px]";
+            badge.textContent = data.topic;
+            meta.appendChild(badge);
+          }
 
-            const wrapper = document.createElement("div");
-            wrapper.className = `flex flex-col ${isMe ? "items-end" : "items-start"}`;
+          const info = document.createElement("span");
+          info.textContent = `${sender} • ${formatTime(data.createdAt)}`;
+          meta.appendChild(info);
 
-            const meta = document.createElement("div");
-            meta.className = "flex items-center gap-1.5 text-[11px] text-slate-500 mb-1 px-1";
-
-            if (data.topic) {
-              const badge = document.createElement("span");
-              badge.className = "bg-amber-100 text-amber-800 border border-amber-200 px-1.5 py-0.2 rounded font-medium text-[10px]";
-              badge.textContent = data.topic;
-              meta.appendChild(badge);
+          // Seen / Unseen Tick (only on my own sent messages)
+          if (isMe) {
+            const status = document.createElement("span");
+            if (data.seen) {
+              status.className = "text-sky-600 font-bold ml-1";
+              status.textContent = "✓✓ Seen";
+            } else {
+              status.className = "text-slate-400 ml-1";
+              status.textContent = "✓ Sent";
             }
+            meta.appendChild(status);
+          }
 
-            const info = document.createElement("span");
-            info.textContent = `${sender} • ${formatTime(data.createdAt)}`;
-            meta.appendChild(info);
+          const bubble = document.createElement("div");
+          bubble.className = isMe
+            ? "bg-blue-800 text-white px-4 py-2.5 rounded-2xl rounded-br-sm max-w-[82%] text-sm break-words shadow-sm"
+            : "bg-white border border-slate-200 text-slate-800 px-4 py-2.5 rounded-2xl rounded-bl-sm max-w-[82%] text-sm break-words shadow-sm";
+          bubble.textContent = data.text || "";
 
-            const bubble = document.createElement("div");
-            bubble.className = isMe
-              ? "bg-blue-800 text-white px-4 py-2.5 rounded-2xl rounded-br-sm max-w-[82%] text-sm break-words shadow-sm"
-              : "bg-white border border-slate-200 text-slate-800 px-4 py-2.5 rounded-2xl rounded-bl-sm max-w-[82%] text-sm break-words shadow-sm";
-            bubble.textContent = data.text || "";
+          wrapper.appendChild(meta);
+          wrapper.appendChild(bubble);
+          messagesEl.appendChild(wrapper);
+        });
 
-            wrapper.appendChild(meta);
-            wrapper.appendChild(bubble);
-            messagesEl.appendChild(wrapper);
-          });
-
-          messagesEl.scrollTop = messagesEl.scrollHeight;
-        },
-        (err) => {
-          console.error("Firestore read error:", err);
-        }
-      );
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+      });
     }
 
     authForm.addEventListener("submit", (e) => {
       e.preventDefault();
-      const entered = passcodeInput.value.trim();
-      if (entered === APP_PASSCODE) {
+      if (passcodeInput.value.trim() === APP_PASSCODE) {
         authError.classList.add("hidden");
         localStorage.setItem("portal_unlocked", APP_PASSCODE);
         openChat();
@@ -276,11 +488,15 @@
     });
 
     lockBtn.addEventListener("click", () => {
-      if (unsubscribe) unsubscribe();
+      if (unsubscribeMsgs) unsubscribeMsgs();
+      if (unsubscribeCall) unsubscribeCall();
+      cleanupCall(false);
       localStorage.removeItem("portal_unlocked");
       passcodeInput.value = "";
       chatScreen.classList.add("hidden");
       lockBtn.classList.add("hidden");
+      voiceCallBtn.classList.add("hidden");
+      videoCallBtn.classList.add("hidden");
       authScreen.classList.remove("hidden");
     });
 
@@ -289,23 +505,21 @@
       const text = messageInput.value.trim();
       if (!text) return;
 
-      const sender = nameInput.value.trim() || "Aspirant";
       messageInput.value = "";
-
       try {
         await addDoc(collection(db, "rooms", ROOM_ID, "messages"), {
           text,
-          sender,
+          sender: getMyName(),
           topic: selectedTopic,
+          seen: false,
           createdAt: serverTimestamp()
         });
       } catch (err) {
         console.error(err);
-        alert("Could not post doubt. Make sure your Firestore Rules allow read/create.");
+        alert("Could not post doubt. Make sure your Firestore Rules allow read, create, and update.");
       }
     });
 
-    // Auto-unlock if already unlocked with the current APP_PASSCODE
     if (localStorage.getItem("portal_unlocked") === APP_PASSCODE) {
       openChat();
     }
