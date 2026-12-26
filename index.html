@@ -3,9 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Private Chat Room</title>
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <title>Banking • RRB • SSC Doubt Clarification Portal</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- PeerJS for free browser-to-browser Voice & Video Calls -->
+  <!-- PeerJS for browser-to-browser Voice & Video Calls -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <style>
     html, body { height: 100dvh; overscroll-behavior: none; }
@@ -18,15 +21,15 @@
   <!-- Full-height Mobile App Shell -->
   <div class="w-full max-w-md h-full bg-slate-100 flex flex-col relative shadow-xl overflow-hidden">
 
-    <!-- Top Mobile Header -->
+    <!-- Top Academic Header -->
     <header class="bg-blue-900 text-white px-3 py-2.5 flex items-center justify-between gap-2 shrink-0 shadow z-20">
       <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-9 h-9 rounded-full bg-amber-400 text-blue-950 font-bold flex items-center justify-center text-xs shrink-0 shadow">
-          PC
+        <div class="w-9 h-9 rounded-lg bg-amber-400 text-blue-950 font-bold flex items-center justify-center text-xs shrink-0 shadow">
+          EX
         </div>
         <div class="min-w-0">
-          <h1 class="font-bold text-sm leading-tight truncate">Private Chat</h1>
-          <p id="headerStatus" class="text-[11px] text-blue-200 leading-tight truncate">Locked</p>
+          <h1 class="font-bold text-sm leading-tight truncate">Banking • RRB • SSC</h1>
+          <p id="headerStatus" class="text-[11px] text-blue-200 leading-tight truncate">Doubt Portal • Locked</p>
         </div>
       </div>
 
@@ -39,7 +42,7 @@
           class="bg-blue-800/80 border border-blue-700 text-white placeholder-blue-300 rounded-full px-2.5 py-1 text-xs focus:outline-none focus:border-amber-400 w-24"
         />
 
-        <!-- Hidden Actions Menu Button (⋮) -->
+        <!-- Hidden Actions Menu (⋮) -->
         <div class="relative hidden" id="menuWrapper">
           <button
             id="menuBtn"
@@ -49,28 +52,18 @@
             ⋮
           </button>
 
-          <!-- Dropdown Menu (Hidden by default) -->
           <div
             id="dropdownMenu"
-            class="hidden absolute right-0 mt-2 w-44 bg-white text-slate-800 rounded-xl shadow-xl border border-slate-200 py-1.5 z-40 text-sm"
+            class="hidden absolute right-0 mt-2 w-48 bg-white text-slate-800 rounded-xl shadow-xl border border-slate-200 py-1.5 z-40 text-sm"
           >
-            <button
-              id="voiceCallBtn"
-              class="w-full text-left px-4 py-2.5 hover:bg-slate-100 flex items-center gap-2.5 font-medium"
-            >
-              <span>Voice Call</span>
+            <button id="voiceCallBtn" class="w-full text-left px-4 py-2.5 hover:bg-slate-100 font-medium">
+              Voice Call
             </button>
-            <button
-              id="videoCallBtn"
-              class="w-full text-left px-4 py-2.5 hover:bg-slate-100 flex items-center gap-2.5 font-medium"
-            >
-              <span>Video Call</span>
+            <button id="videoCallBtn" class="w-full text-left px-4 py-2.5 hover:bg-slate-100 font-medium">
+              Video Call
             </button>
             <div class="my-1 border-t border-slate-100"></div>
-            <button
-              id="lockBtn"
-              class="w-full text-left px-4 py-2.5 hover:bg-rose-50 text-rose-600 font-medium"
-            >
+            <button id="lockBtn" class="w-full text-left px-4 py-2.5 hover:bg-rose-50 text-rose-600 font-medium">
               Sign Out
             </button>
           </div>
@@ -79,8 +72,8 @@
     </header>
 
     <!-- Incoming Call Banner -->
-    <div id="incomingCallBanner" class="hidden bg-amber-50 border-b border-amber-300 px-3 py-2 flex items-center justify-between gap-2 shrink-0 z-10">
-      <div class="text-xs font-medium text-amber-950 truncate" id="incomingCallText">
+    <div id="incomingCallBanner" class="hidden bg-amber-50 border-b border-amber-300 px-3 py-2 flex items-center justify-between gap-2 shrink-0 z-10 shadow-sm">
+      <div class="text-xs font-semibold text-amber-950 truncate" id="incomingCallText">
         Incoming call...
       </div>
       <div class="flex gap-1.5 shrink-0">
@@ -93,20 +86,44 @@
       </div>
     </div>
 
-    <!-- Active Call Overlay -->
+    <!-- Active Call Overlay (with Earphone / Audio Device Controls) -->
     <div id="callModal" class="hidden fixed inset-0 bg-slate-950 z-50 flex flex-col justify-between p-4">
-      <div class="text-center pt-4">
-        <div class="text-white text-base font-semibold" id="callStatus">Connecting call...</div>
+      <div class="text-center pt-2">
+        <div class="text-white text-base font-semibold" id="callStatus">Connecting...</div>
+        <div class="text-slate-400 text-xs mt-0.5" id="callTimer">00:00</div>
       </div>
-      <div class="relative flex-1 my-4 bg-slate-900 rounded-2xl overflow-hidden border border-slate-800 flex items-center justify-center">
+
+      <div class="relative flex-1 my-3 bg-slate-900 rounded-2xl overflow-hidden border border-slate-800 flex items-center justify-center">
         <video id="remoteVideo" autoplay playsinline class="w-full h-full object-cover"></video>
         <video id="localVideo" autoplay muted playsinline class="w-24 aspect-[3/4] object-cover rounded-xl border-2 border-white/40 absolute bottom-3 right-3 bg-slate-800 shadow-lg"></video>
+        <div id="audioOnlyAvatar" class="hidden flex-col items-center justify-center text-white">
+          <div class="w-20 h-20 rounded-full bg-blue-800 flex items-center justify-center text-2xl font-bold mb-2">
+            EX
+          </div>
+          <div class="text-xs text-slate-300">Voice Call Active</div>
+        </div>
       </div>
-      <div class="flex justify-center gap-4 pb-4">
-        <button id="toggleMuteBtn" class="bg-slate-700 hover:bg-slate-600 text-white text-sm px-5 py-3 rounded-full font-medium">
+
+      <!-- Earphone / Audio Output & Mic Selector -->
+      <div class="flex flex-col gap-2 mb-3">
+        <div class="flex gap-2 justify-center">
+          <select id="audioOutputSelect" class="bg-slate-800 text-white text-[11px] px-2.5 py-1.5 rounded-lg border border-slate-700 max-w-[48%] truncate">
+            <option value="">Speaker / Earphones</option>
+          </select>
+          <select id="audioInputSelect" class="bg-slate-800 text-white text-[11px] px-2.5 py-1.5 rounded-lg border border-slate-700 max-w-[48%] truncate">
+            <option value="">Default Mic / Headset</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="flex justify-center gap-3 pb-2 flex-wrap">
+        <button id="toggleMuteBtn" class="bg-slate-700 hover:bg-slate-600 text-white text-xs px-4 py-2.5 rounded-full font-medium">
           Mute Mic
         </button>
-        <button id="endCallBtn" class="bg-rose-600 hover:bg-rose-500 text-white text-sm font-semibold px-7 py-3 rounded-full">
+        <button id="switchCamBtn" class="hidden bg-slate-700 hover:bg-slate-600 text-white text-xs px-4 py-2.5 rounded-full font-medium">
+          Flip Cam
+        </button>
+        <button id="endCallBtn" class="bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold px-6 py-2.5 rounded-full">
           End Call
         </button>
       </div>
@@ -117,44 +134,59 @@
       <div class="bg-white border border-slate-200 rounded-2xl p-6 w-full shadow-md">
         <div class="mb-3">
           <span class="text-[11px] font-semibold uppercase tracking-wider bg-blue-50 text-blue-800 border border-blue-200 px-2.5 py-0.5 rounded-full">
-            Private Access
+            Study Batch Access
           </span>
         </div>
-        <h2 class="text-xl font-bold text-slate-900 mb-1">Enter Passcode</h2>
+        <h2 class="text-xl font-bold text-slate-900 mb-1">Enter Access Code</h2>
         <p class="text-slate-500 text-xs mb-5">
-          Enter the access code to unlock the chat room.
+          Enter the batch passcode to join the Banking, RRB &amp; SSC doubt clarification room.
         </p>
 
         <form id="authForm" class="space-y-3">
           <input
             id="passcodeInput"
             type="password"
-            inputmode="numeric"
+            inputmode="text"
             required
-            placeholder="Access code"
+            placeholder="Batch passcode"
             class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
           />
           <button
             type="submit"
             class="w-full bg-blue-800 active:bg-blue-900 text-white font-semibold py-3 rounded-xl text-sm transition shadow-sm"
           >
-            Unlock Chat
+            Open Doubt Room
           </button>
           <p id="authError" class="hidden text-xs text-rose-600 text-center font-medium">
-            Invalid passcode. Try again.
+            Invalid access code. Please try again.
           </p>
         </form>
+
+        <div class="mt-5 pt-4 border-t border-slate-100 flex flex-wrap gap-1.5 justify-center">
+          <span class="text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded">IBPS / SBI</span>
+          <span class="text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded">RRB NTPC / Group D</span>
+          <span class="text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded">SSC CGL / CHSL</span>
+        </div>
       </div>
     </main>
 
     <!-- Chat Screen -->
     <section id="chatScreen" class="hidden flex-1 flex flex-col overflow-hidden">
       <!-- Online & Recent Joins Bar -->
-      <div class="bg-white border-b border-slate-200 px-3 py-2 flex items-center gap-2 overflow-x-auto no-scrollbar shrink-0 text-[11px]">
-        <span class="text-slate-400 font-semibold whitespace-nowrap">Members:</span>
+      <div class="bg-white border-b border-slate-200 px-3 py-1.5 flex items-center gap-2 overflow-x-auto no-scrollbar shrink-0 text-[11px]">
+        <span class="text-slate-400 font-semibold whitespace-nowrap">Joined:</span>
         <div id="membersBar" class="flex items-center gap-1.5">
           <span class="text-slate-400">Checking...</span>
         </div>
+      </div>
+
+      <!-- Subject Tag Bar -->
+      <div class="bg-slate-50 border-b border-slate-200 px-3 py-1.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0 text-[11px]">
+        <button type="button" data-topic="" class="topic-btn px-2.5 py-1 rounded-full border border-blue-700 bg-blue-700 text-white whitespace-nowrap transition">General</button>
+        <button type="button" data-topic="Quant" class="topic-btn px-2.5 py-1 rounded-full border border-slate-200 bg-white text-slate-700 whitespace-nowrap transition">Quant</button>
+        <button type="button" data-topic="Reasoning" class="topic-btn px-2.5 py-1 rounded-full border border-slate-200 bg-white text-slate-700 whitespace-nowrap transition">Reasoning</button>
+        <button type="button" data-topic="English" class="topic-btn px-2.5 py-1 rounded-full border border-slate-200 bg-white text-slate-700 whitespace-nowrap transition">English</button>
+        <button type="button" data-topic="GK / CA" class="topic-btn px-2.5 py-1 rounded-full border border-slate-200 bg-white text-slate-700 whitespace-nowrap transition">GK / CA</button>
       </div>
 
       <!-- Messages Feed -->
@@ -167,7 +199,7 @@
           type="text"
           autocomplete="off"
           maxlength="2000"
-          placeholder="Message..."
+          placeholder="Post doubt or reply..."
           class="flex-1 bg-slate-100 border border-slate-200 rounded-full px-4 py-2.5 text-sm focus:outline-none focus:border-blue-600 focus:bg-white"
         />
         <button
@@ -211,6 +243,7 @@
     const ROOM_ID = "private-chat-main";
     const callDocRef = doc(db, "rooms", ROOM_ID, "meta", "activeCall");
 
+    // Elements
     const authScreen = document.getElementById("authScreen");
     const chatScreen = document.getElementById("chatScreen");
     const headerStatus = document.getElementById("headerStatus");
@@ -228,6 +261,7 @@
     const messagesEl = document.getElementById("messages");
     const messageForm = document.getElementById("messageForm");
     const messageInput = document.getElementById("messageInput");
+    const topicBtns = document.querySelectorAll(".topic-btn");
 
     // Call UI
     const incomingCallBanner = document.getElementById("incomingCallBanner");
@@ -236,24 +270,36 @@
     const declineCallBtn = document.getElementById("declineCallBtn");
     const callModal = document.getElementById("callModal");
     const callStatus = document.getElementById("callStatus");
+    const callTimer = document.getElementById("callTimer");
     const remoteVideo = document.getElementById("remoteVideo");
     const localVideo = document.getElementById("localVideo");
+    const audioOnlyAvatar = document.getElementById("audioOnlyAvatar");
+    const audioOutputSelect = document.getElementById("audioOutputSelect");
+    const audioInputSelect = document.getElementById("audioInputSelect");
     const toggleMuteBtn = document.getElementById("toggleMuteBtn");
+    const switchCamBtn = document.getElementById("switchCamBtn");
     const endCallBtn = document.getElementById("endCallBtn");
 
+    let selectedTopic = "";
     let unsubscribeMsgs = null;
     let unsubscribePresence = null;
     let unsubscribeCall = null;
     let heartbeatTimer = null;
 
-    // PeerJS state
+    // PeerJS & Call state
     let peer = null;
     let myPeerId = null;
     let localStream = null;
     let currentCall = null;
     let incomingInvite = null;
     let isMuted = false;
+    let currentFacingMode = "user";
+    let isCurrentCallVideo = false;
+    let ringTimeout = null;
+    let callTimerInterval = null;
+    let callSeconds = 0;
 
+    // Restore name
     nameInput.value = localStorage.getItem("quickchat_name") || "";
     nameInput.addEventListener("input", () => {
       localStorage.setItem("quickchat_name", nameInput.value.trim());
@@ -266,12 +312,23 @@
     });
     document.addEventListener("click", () => dropdownMenu.classList.add("hidden"));
 
+    // Topic tag selector
+    topicBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        selectedTopic = btn.dataset.topic || "";
+        topicBtns.forEach((b) => {
+          b.className = "topic-btn px-2.5 py-1 rounded-full border border-slate-200 bg-white text-slate-700 whitespace-nowrap transition";
+        });
+        btn.className = "topic-btn px-2.5 py-1 rounded-full border border-blue-700 bg-blue-700 text-white whitespace-nowrap transition";
+      });
+    });
+
     function getMyName() {
-      return nameInput.value.trim() || "Guest";
+      return nameInput.value.trim() || "Aspirant";
     }
 
     function getMemberId(name) {
-      return name.toLowerCase().replace(/[^a-z0-9_-]/g, "_") || "guest";
+      return name.toLowerCase().replace(/[^a-z0-9_-]/g, "_") || "aspirant";
     }
 
     function formatTime(ts) {
@@ -293,9 +350,8 @@
     // --- Presence (Online / Offline & Recent Joins) ---
     async function updatePresence(isOnline = true) {
       const name = getMyName();
-      const memberRef = doc(db, "rooms", ROOM_ID, "presence", getMemberId(name));
       try {
-        await setDoc(memberRef, {
+        await setDoc(doc(db, "rooms", ROOM_ID, "presence", getMemberId(name)), {
           name,
           online: isOnline,
           lastSeen: Date.now()
@@ -316,7 +372,7 @@
         members.sort((a, b) => (b.lastSeen || 0) - (a.lastSeen || 0));
 
         const onlineCount = members.filter((m) => m.online && (Date.now() - (m.lastSeen || 0) < 60000)).length;
-        headerStatus.textContent = `${onlineCount} online`;
+        headerStatus.textContent = `Doubt Portal • ${onlineCount} online`;
 
         membersBar.innerHTML = "";
         if (members.length === 0) {
@@ -334,7 +390,7 @@
 
           const label = document.createElement("span");
           label.className = "font-medium text-slate-700";
-          label.textContent = m.name || "Guest";
+          label.textContent = m.name || "Aspirant";
 
           const status = document.createElement("span");
           status.className = isOnline ? "text-emerald-600 text-[10px]" : "text-slate-400 text-[10px]";
@@ -348,37 +404,175 @@
       });
     }
 
-    // --- PeerJS Voice/Video Setup ---
+    // --- Earphones & Audio Device Picker ---
+    async function loadAudioDevices() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+      try {
+        const devices = await navigator.mediaDevices.enumerateDevices();
+        const outputs = devices.filter((d) => d.kind === "audiooutput");
+        const inputs = devices.filter((d) => d.kind === "audioinput");
+
+        audioOutputSelect.innerHTML = `<option value="">Default Output / Earphones</option>`;
+        outputs.forEach((d, i) => {
+          const opt = document.createElement("option");
+          opt.value = d.deviceId;
+          opt.textContent = d.label || `Speaker / Headset ${i + 1}`;
+          audioOutputSelect.appendChild(opt);
+        });
+
+        audioInputSelect.innerHTML = `<option value="">Default Mic / Headset</option>`;
+        inputs.forEach((d, i) => {
+          const opt = document.createElement("option");
+          opt.value = d.deviceId;
+          opt.textContent = d.label || `Microphone ${i + 1}`;
+          audioInputSelect.appendChild(opt);
+        });
+      } catch (e) {}
+    }
+
+    audioOutputSelect.addEventListener("change", async () => {
+      if (remoteVideo.setSinkId && audioOutputSelect.value) {
+        try {
+          await remoteVideo.setSinkId(audioOutputSelect.value);
+        } catch (err) {
+          console.warn("Output switch not supported on this browser:", err);
+        }
+      }
+    });
+
+    audioInputSelect.addEventListener("change", async () => {
+      if (!localStream || !audioInputSelect.value) return;
+      try {
+        const newAudio = await navigator.mediaDevices.getUserMedia({
+          audio: {
+            deviceId: { exact: audioInputSelect.value },
+            echoCancellation: true,
+            noiseSuppression: true,
+            autoGainControl: true
+          }
+        });
+        const newTrack = newAudio.getAudioTracks()[0];
+        const oldTrack = localStream.getAudioTracks()[0];
+        if (oldTrack) {
+          localStream.removeTrack(oldTrack);
+          oldTrack.stop();
+        }
+        localStream.addTrack(newTrack);
+        if (currentCall && currentCall.peerConnection) {
+          const sender = currentCall.peerConnection.getSenders().find((s) => s.track && s.track.kind === "audio");
+          if (sender) await sender.replaceTrack(newTrack);
+        }
+      } catch (err) {
+        alert("Could not switch microphone.");
+      }
+    });
+
+    // --- Call Timer ---
+    function startCallTimer() {
+      stopCallTimer();
+      callSeconds = 0;
+      callTimer.textContent = "00:00";
+      callTimerInterval = setInterval(() => {
+        callSeconds++;
+        const m = String(Math.floor(callSeconds / 60)).padStart(2, "0");
+        const s = String(callSeconds % 60).padStart(2, "0");
+        callTimer.textContent = `${m}:${s}`;
+      }, 1000);
+    }
+
+    function stopCallTimer() {
+      if (callTimerInterval) {
+        clearInterval(callTimerInterval);
+        callTimerInterval = null;
+      }
+      callTimer.textContent = "00:00";
+    }
+
+    // --- PeerJS Voice/Video Setup (With STUN + Timeout Protection) ---
     function initPeer() {
-      if (peer) return;
-      peer = new Peer();
-      peer.on("open", (id) => { myPeerId = id; });
-      peer.on("call", async (call) => {
+      if (peer && !peer.destroyed) return;
+      peer = new Peer({
+        config: {
+          iceServers: [
+            { urls: "stun:stun.l.google.com:19302" },
+            { urls: "stun:stun1.l.google.com:19302" },
+            { urls: "stun:stun2.l.google.com:19302" }
+          ]
+        }
+      });
+
+      peer.on("open", (id) => {
+        myPeerId = id;
+      });
+
+      peer.on("call", (call) => {
         if (localStream) {
           call.answer(localStream);
           attachCallEvents(call);
+        } else {
+          call.close();
         }
+      });
+
+      peer.on("error", (err) => {
+        console.error("PeerJS error:", err);
+        callStatus.textContent = "Connection error — retrying...";
       });
     }
 
     function attachCallEvents(call) {
       currentCall = call;
+      if (ringTimeout) { clearTimeout(ringTimeout); ringTimeout = null; }
       callStatus.textContent = "Connected";
-      call.on("stream", (remoteStream) => { remoteVideo.srcObject = remoteStream; });
+      startCallTimer();
+
+      call.on("stream", (remoteStream) => {
+        remoteVideo.srcObject = remoteStream;
+      });
       call.on("close", () => cleanupCall(false));
       call.on("error", () => cleanupCall(false));
+    }
+
+    function showCallUI(isVideo) {
+      isCurrentCallVideo = isVideo;
+      callModal.classList.remove("hidden");
+      if (isVideo) {
+        remoteVideo.classList.remove("hidden");
+        localVideo.classList.remove("hidden");
+        audioOnlyAvatar.classList.add("hidden");
+        switchCamBtn.classList.remove("hidden");
+      } else {
+        remoteVideo.classList.add("hidden");
+        localVideo.classList.add("hidden");
+        audioOnlyAvatar.classList.remove("hidden");
+        audioOnlyAvatar.classList.add("flex");
+        switchCamBtn.classList.add("hidden");
+      }
+      loadAudioDevices();
+    }
+
+    async function getMedia(isVideo) {
+      return await navigator.mediaDevices.getUserMedia({
+        audio: {
+          echoCancellation: true,
+          noiseSuppression: true,
+          autoGainControl: true
+        },
+        video: isVideo ? { facingMode: currentFacingMode } : false
+      });
     }
 
     async function startCall(isVideo) {
       dropdownMenu.classList.add("hidden");
       if (!myPeerId) {
-        alert("Call service is still connecting. Try again in a moment.");
+        initPeer();
+        alert("Call service is connecting. Tap again in 2 seconds.");
         return;
       }
       try {
-        localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: isVideo });
+        localStream = await getMedia(isVideo);
         localVideo.srcObject = localStream;
-        callModal.classList.remove("hidden");
+        showCallUI(isVideo);
         callStatus.textContent = isVideo ? "Video calling..." : "Voice calling...";
 
         await setDoc(callDocRef, {
@@ -388,12 +582,24 @@
           isVideo,
           startedAt: Date.now()
         });
+
+        // Auto-cancel if no answer after 25 seconds (prevents hanging)
+        if (ringTimeout) clearTimeout(ringTimeout);
+        ringTimeout = setTimeout(() => {
+          if (!currentCall) {
+            callStatus.textContent = "No answer";
+            setTimeout(() => cleanupCall(true), 1200);
+          }
+        }, 25000);
       } catch (err) {
-        alert("Allow microphone/camera permission to place calls.");
+        alert("Please allow Microphone / Camera permission in browser settings.");
+        cleanupCall(false);
       }
     }
 
     async function cleanupCall(notifyRemote = true) {
+      if (ringTimeout) { clearTimeout(ringTimeout); ringTimeout = null; }
+      stopCallTimer();
       if (currentCall) { currentCall.close(); currentCall = null; }
       if (localStream) { localStream.getTracks().forEach((t) => t.stop()); localStream = null; }
       remoteVideo.srcObject = null;
@@ -402,6 +608,7 @@
       incomingCallBanner.classList.add("hidden");
       isMuted = false;
       toggleMuteBtn.textContent = "Mute Mic";
+
       if (notifyRemote) {
         await setDoc(callDocRef, { status: "idle", updatedAt: Date.now() }).catch(() => {});
       }
@@ -410,6 +617,7 @@
     voiceCallBtn.addEventListener("click", () => startCall(false));
     videoCallBtn.addEventListener("click", () => startCall(true));
     endCallBtn.addEventListener("click", () => cleanupCall(true));
+
     toggleMuteBtn.addEventListener("click", () => {
       if (!localStream) return;
       isMuted = !isMuted;
@@ -417,14 +625,39 @@
       toggleMuteBtn.textContent = isMuted ? "Unmute Mic" : "Mute Mic";
     });
 
+    switchCamBtn.addEventListener("click", async () => {
+      if (!localStream || !isCurrentCallVideo) return;
+      currentFacingMode = currentFacingMode === "user" ? "environment" : "user";
+      try {
+        const newCam = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: currentFacingMode }
+        });
+        const newVideoTrack = newCam.getVideoTracks()[0];
+        const oldVideoTrack = localStream.getVideoTracks()[0];
+        if (oldVideoTrack) {
+          localStream.removeTrack(oldVideoTrack);
+          oldVideoTrack.stop();
+        }
+        localStream.addTrack(newVideoTrack);
+        localVideo.srcObject = localStream;
+        if (currentCall && currentCall.peerConnection) {
+          const sender = currentCall.peerConnection.getSenders().find((s) => s.track && s.track.kind === "video");
+          if (sender) await sender.replaceTrack(newVideoTrack);
+        }
+      } catch (err) {
+        alert("Could not switch camera.");
+      }
+    });
+
     acceptCallBtn.addEventListener("click", async () => {
       if (!incomingInvite || !peer) return;
       incomingCallBanner.classList.add("hidden");
       try {
-        localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: !!incomingInvite.isVideo });
+        localStream = await getMedia(!!incomingInvite.isVideo);
         localVideo.srcObject = localStream;
-        callModal.classList.remove("hidden");
+        showCallUI(!!incomingInvite.isVideo);
         callStatus.textContent = "Connecting...";
+
         const call = peer.call(incomingInvite.callerPeerId, localStream);
         attachCallEvents(call);
         await setDoc(callDocRef, { ...incomingInvite, status: "accepted" });
@@ -441,7 +674,8 @@
       unsubscribeCall = onSnapshot(callDocRef, (snap) => {
         if (!snap.exists()) return;
         const data = snap.data();
-        if (data.status === "ringing" && Date.now() - (data.startedAt || 0) > 120000) return;
+        if (data.status === "ringing" && Date.now() - (data.startedAt || 0) > 60000) return;
+
         if (data.status === "ringing" && data.callerPeerId !== myPeerId) {
           incomingInvite = data;
           incomingCallText.textContent = `${data.callerName || "Friend"} • ${data.isVideo ? "Video" : "Voice"} call`;
@@ -467,7 +701,7 @@
       unsubscribeMsgs = onSnapshot(query(collection(db, "rooms", ROOM_ID, "messages")), (snapshot) => {
         messagesEl.innerHTML = "";
         if (snapshot.empty) {
-          messagesEl.innerHTML = `<div class="text-center text-slate-400 text-xs mt-12">No messages yet. Say hi!</div>`;
+          messagesEl.innerHTML = `<div class="text-center text-slate-400 text-xs mt-12">No doubts posted yet. Start your discussion below!</div>`;
           return;
         }
 
@@ -478,7 +712,7 @@
         const myNameLower = getMyName().toLowerCase();
 
         docs.forEach((data) => {
-          const sender = data.sender || "Guest";
+          const sender = data.sender || "Aspirant";
           const isMe = sender.toLowerCase() === myNameLower;
 
           if (!isMe && !data.seen) {
@@ -496,7 +730,17 @@
 
           const meta = document.createElement("div");
           meta.className = "flex items-center gap-1 text-[10px] text-slate-500 mt-0.5 px-1";
-          meta.textContent = `${isMe ? "" : sender + " • "}${formatTime(data.createdAt)}`;
+
+          if (data.topic) {
+            const tag = document.createElement("span");
+            tag.className = "bg-amber-100 text-amber-800 px-1.5 rounded font-medium";
+            tag.textContent = data.topic;
+            meta.appendChild(tag);
+          }
+
+          const info = document.createElement("span");
+          info.textContent = `${isMe ? "" : sender + " • "}${formatTime(data.createdAt)}`;
+          meta.appendChild(info);
 
           if (isMe) {
             const status = document.createElement("span");
@@ -514,11 +758,16 @@
       });
     }
 
+    // Unlock check (uses both passcode & version to force logout on old cached codes)
+    function getSavedKey() {
+      return `${PASSCODE_VERSION}:${getPasscode()}`;
+    }
+
     authForm.addEventListener("submit", (e) => {
       e.preventDefault();
       if (passcodeInput.value.trim() === getPasscode()) {
         authError.classList.add("hidden");
-        localStorage.setItem("portal_unlocked", getPasscode());
+        localStorage.setItem("portal_unlocked_v2", getSavedKey());
         openChat();
       } else {
         authError.classList.remove("hidden");
@@ -533,9 +782,9 @@
       if (unsubscribePresence) unsubscribePresence();
       if (unsubscribeCall) unsubscribeCall();
       cleanupCall(false);
-      localStorage.removeItem("portal_unlocked");
+      localStorage.removeItem("portal_unlocked_v2");
       passcodeInput.value = "";
-      headerStatus.textContent = "Locked";
+      headerStatus.textContent = "Doubt Portal • Locked";
       chatScreen.classList.add("hidden");
       menuWrapper.classList.add("hidden");
       authScreen.classList.remove("hidden");
@@ -551,6 +800,7 @@
         await addDoc(collection(db, "rooms", ROOM_ID, "messages"), {
           text,
           sender: getMyName(),
+          topic: selectedTopic,
           seen: false,
           createdAt: serverTimestamp()
         });
@@ -559,16 +809,21 @@
       }
     });
 
-    // Auto-unlock if saved passcode matches
-    if (localStorage.getItem("portal_unlocked") === getPasscode()) {
+    // Auto-unlock only if stored version + passcode match current GitHub code
+    if (localStorage.getItem("portal_unlocked_v2") === getSavedKey()) {
       openChat();
+    } else {
+      localStorage.removeItem("portal_unlocked_v2");
     }
 
-    // ==========================================
-    // CHANGE PASSCODE HERE (VERY LAST LINES):
-    // ==========================================
+    // ====================================================
+    // CHANGE PASSCODE RIGHT HERE ON GITHUB (LAST LINES):
+    // Bump PASSCODE_VERSION (e.g. "v2", "v3") whenever you
+    // change the passcode so every device logs out once.
+    // ====================================================
+    const PASSCODE_VERSION = "v1";
     function getPasscode() {
-      return "2330";
+      return "1403";
     }
   </script>
 </body>
